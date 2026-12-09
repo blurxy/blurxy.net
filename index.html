@@ -604,8 +604,7 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
 
 <footer class="hud" aria-label="Status bar and links">
   <nav id="featured-links" class="featured-links" aria-label="Featured pages">
-    <a href="https://blurxy.net/kev/">KEV Watch</a>
-    <a href="https://blurxy.net/osint/">OSINT Field Kit</a>
+    <a href="https://blurxy.net/toolkit/">Security Toolkit</a>
     <a href="https://blurxy.net/worldcup26/">World Cup archive</a>
   </nav>
   <span id="hPos" aria-hidden="true">X     0 · Y     0</span><span id="hZoom" aria-hidden="true">ZOOM 100%</span><span id="hMods" aria-hidden="true"></span><span id="hClock" aria-hidden="true">LOCAL --:--:--</span><span class="hCopy">© 2026 Rafiul Bari · CUNY City Tech</span><a href="https://github.com/blurxy" target="_blank" rel="noopener">GitHub ↗</a><a href="https://linkedin.com/in/rafiul-bari" target="_blank" rel="noopener">LinkedIn ↗</a></footer>
@@ -745,68 +744,40 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
   },
   {
     "id": "L-02",
-    "key": "osint",
+    "key": "toolkit",
     "zone": "systems",
     "x": 0,
     "y": 0,
     "status": "live",
-    "name": "OSINT Field Kit",
-    "line": "2,141 OSINT tools. One starting point for reconnaissance, with a case notebook and report export.",
+    "name": "Security Toolkit",
+    "line": "OSINT Field Kit and KEV Watch in one workspace: 2,141 OSINT tools, CISA's exploited-vulnerability catalog, and one case notebook.",
     "lang": "HTML / JS",
-    "last": "2026-11-03",
+    "last": "2026-12-09",
     "links": [
       [
-        "Open OSINT Field Kit",
-        "/osint/"
+        "Open Security Toolkit",
+        "/toolkit/"
       ],
       [
         "Source",
-        "https://github.com/blurxy/security-toolkit/tree/main/public/osint"
+        "https://github.com/blurxy/security-toolkit"
       ]
     ],
     "facts": [
-      "Merges 1,103 unique tools from OSINT Framework and 1,153 from OSINT4ALL; 115 overlap, giving 2,141 tools in one directory.",
-      "1,813 tools answered the recorded live link check.",
+      "Merges 1,103 unique tools from OSINT Framework and 1,153 from OSINT4ALL; 115 overlap, giving 2,141 tools, 1,813 of which answered the recorded link check.",
       "Keyword-based ACTIVE tags flag tools that may interact with a target. The workflow starts with passive research and scope authorization.",
-      "A case notebook timestamps each tool used and exports a reconnaissance report."
+      "KEV Watch sorts CISA's Known Exploited Vulnerabilities by fix-by date, with EPSS scores, vendor follows, calendar export and a wall display.",
+      "One case notebook timestamps each tool and CVE used and exports a reconnaissance report."
     ],
-    "summary": "Brings OSINT Framework and OSINT4ALL into one searchable field kit, organized by what you start an investigation with.",
+    "summary": "Brings OSINT Framework, OSINT4ALL and CISA's KEV catalog into one passive-first workspace, organized by what an investigation starts from.",
+    "note": "Federal remediation deadlines come from BOD 26-04 (June 2026), which replaced BOD 22-01; for everyone else, catalog fix-by dates are a prioritization signal.",
     "featured": true
-  },
-  {
-    "id": "L-05",
-    "key": "kev",
-    "zone": "systems",
-    "x": 0,
-    "y": 240,
-    "status": "live",
-    "name": "KEV Watch",
-    "line": "Track CISA-listed exploited vulnerabilities with EPSS scores, vendor follows, and calendar export.",
-    "lang": "HTML / JS",
-    "last": "2026-10-28",
-    "links": [
-      [
-        "Open KEV Watch",
-        "/kev/"
-      ],
-      [
-        "Source",
-        "https://github.com/blurxy/security-toolkit/tree/main/public/kev"
-      ]
-    ],
-    "facts": [
-      "Follow vendors and review EPSS scores alongside catalog entries.",
-      "Export dates to a calendar or use the wall-display mode.",
-      "Hosted on Cloudflare Workers."
-    ],
-    "summary": "Loads CISA's Known Exploited Vulnerabilities catalog from its mirror and sorts entries by fix-by date, with a five-minute refresh cycle.",
-    "note": "Federal remediation deadlines now come from BOD 26-04 (June 2026), which replaced BOD 22-01; for everyone else, catalog fix-by dates are a prioritization signal."
   },
   {
     "id": "M-02",
     "key": "beacon",
     "zone": "systems",
-    "x": 320,
+    "x": 0,
     "y": 240,
     "status": "repo",
     "name": "beacon-spectrum",
@@ -830,8 +801,8 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
     "id": "M-05",
     "key": "pyexec",
     "zone": "systems",
-    "x": 0,
-    "y": 760,
+    "x": 320,
+    "y": 240,
     "status": "repo",
     "name": "py-exec-mcp",
     "line": "Send Python directly from an MCP client to the interpreter, without shell quoting.",
@@ -854,7 +825,7 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
     "id": "M-04",
     "key": "spore",
     "zone": "systems",
-    "x": 320,
+    "x": 0,
     "y": 760,
     "status": "repo",
     "name": "spore",
@@ -1305,8 +1276,8 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
         <text x="14" y="108" fill="#78838f" font-size="8">Priv-esc: deterministic engine 15/17 (0/8 FP) beat local LLM</text>
       </svg>`
     },
-    osint: {
-      caption: 'Unified OSINT directory (2,141 tools) with passive/active scoping and timestamped case notebook.',
+    toolkit: {
+      caption: 'Unified OSINT directory (2,141 tools) with passive/active scoping, beside CISA KEV triage, sharing one timestamped case notebook.',
       svg: `<svg viewBox="0 0 560 144" xmlns="http://www.w3.org/2000/svg" font-family="${F}">
         <rect width="560" height="144" fill="#090c10"/>
         <rect x="12" y="12" width="536" height="120" rx="3" fill="#0d1117" stroke="#26303b"/>
@@ -1338,32 +1309,6 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
           <rect x="0" y="64" width="156" height="20" rx="2" fill="#141a21" stroke="#f2b705"/>
           <text x="78" y="77" text-anchor="middle" fill="#f2b705" font-size="8">EXPORT RECON REPORT ↗</text>
         </g>
-      </svg>`
-    },
-    kev: {
-      caption: 'CISA KEV triage queue sorted by fix-by date with EPSS scores and calendar export.',
-      svg: `<svg viewBox="0 0 320 120" xmlns="http://www.w3.org/2000/svg" font-family="${F}">
-        <rect width="320" height="120" fill="#090c10"/>
-        <rect x="12" y="10" width="296" height="100" rx="2" fill="#0d1117" stroke="#26303b"/>
-        <rect x="12" y="10" width="296" height="20" fill="#121821"/>
-        <line x1="12" y1="30" x2="308" y2="30" stroke="#26303b"/>
-        <text x="20" y="23" fill="#e9edf1" font-size="7.8" font-weight="600">CISA KEV · BOD 26-04</text>
-        <text x="300" y="23" text-anchor="end" fill="#39d98a" font-size="7.2">5m SYNC · .ICS</text>
-        <text x="20" y="43" fill="#78838f" font-size="7">CVE / VENDOR</text>
-        <text x="172" y="43" fill="#78838f" font-size="7">EPSS</text>
-        <text x="298" y="43" text-anchor="end" fill="#78838f" font-size="7">FIX-BY</text>
-        <line x1="18" y1="48" x2="302" y2="48" stroke="#1b232d"/>
-        <text x="20" y="61" fill="#e9edf1" font-size="7.8">CVE-2026-2140 · Edge</text>
-        <rect x="172" y="54" width="58" height="7" rx="1" fill="#141a21"/><rect class="vis-glow" x="172" y="54" width="54" height="7" rx="1" fill="#f2b705"/>
-        <text x="298" y="61" text-anchor="end" fill="#f2b705" font-size="7.5">DUE 4d</text>
-        <line x1="18" y1="68" x2="302" y2="68" stroke="#1b232d"/>
-        <text x="20" y="81" fill="#c9d0d7" font-size="7.8">CVE-2026-1892 · VPN</text>
-        <rect x="172" y="74" width="58" height="7" rx="1" fill="#141a21"/><rect x="172" y="74" width="44" height="7" rx="1" fill="#7fb4ff"/>
-        <text x="298" y="81" text-anchor="end" fill="#8893a1" font-size="7.5">DUE 11d</text>
-        <line x1="18" y1="88" x2="302" y2="88" stroke="#1b232d"/>
-        <text x="20" y="101" fill="#c9d0d7" font-size="7.8">CVE-2026-1407 · OS</text>
-        <rect x="172" y="94" width="58" height="7" rx="1" fill="#141a21"/><rect x="172" y="94" width="31" height="7" rx="1" fill="#39d98a"/>
-        <text x="298" y="101" text-anchor="end" fill="#8893a1" font-size="7.5">DUE 19d</text>
       </svg>`
     },
     beacon: {
@@ -1516,11 +1461,11 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
     rows[1] = rows[0] + Math.max(h.ids, h.aur) + 40;
     rows[2] = rows[1] + Math.max(h.haunted, h.trading) + 40;
     rows[3] = rows[2] + Math.max(journalHeight, h.jetson) + 100;
-    rows[4] = rows[3] + h.osint + 40;
-    rows[5] = rows[4] + Math.max(h.kev, h.beacon) + 40;
+    rows[4] = rows[3] + h.toolkit + 40;
+    rows[5] = rows[4] + Math.max(h.beacon, h.pyexec) + 40;
     rows[6] = rows[4];
     rows[7] = rows[6] + Math.max(h.coursewake, h.chladni) + 40;
-    const yByKey = {ids: rows[0], aur: rows[0], haunted: rows[1], trading: rows[1], jetson: rows[2], osint: rows[3], kev: rows[4], beacon: rows[4], pyexec: rows[5], spore: rows[5], coursewake: rows[6], chladni: rows[6], cactus: rows[7], worldcup: rows[7]};
+    const yByKey = {ids: rows[0], aur: rows[0], haunted: rows[1], trading: rows[1], jetson: rows[2], toolkit: rows[3], beacon: rows[4], pyexec: rows[4], spore: rows[5], coursewake: rows[6], chladni: rows[6], cactus: rows[7], worldcup: rows[7]};
     MODS.forEach(m => { m.y = yByKey[m.key]; modEls[m.key].style.top = m.y + 'px'; modEls[m.key].style.left = m.x + 'px'; });
     resume.style.left = '0px'; resume.style.top = resumeTop + 'px';
     journal.style.left = '560px'; journal.style.top = rows[2] + 'px';
@@ -1949,7 +1894,7 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
 
   const item = key => key === 'resume' ? RESUME : key === 'journal' ? JOURNAL : MODS.find(m => m.key === key);
   const boardItem = key => key === 'resume' ? resume : key === 'journal' ? journal : modEls[key];
-  const hashKey = () => { try { const k = decodeURIComponent(location.hash.slice(1)); return k === 'faults' ? 'journal' : k; } catch (_) { return ''; } };
+  const hashKey = () => { try { const k = decodeURIComponent(location.hash.slice(1)); return k === 'faults' ? 'journal' : (k === 'osint' || k === 'kev') ? 'toolkit' : k; } catch (_) { return ''; } };
   let current = null, opener = null, popping = false, sheetBack = null;
   let searchOnSheetClose = null;
   function sheetTrigger(key) {
