@@ -57,7 +57,7 @@ const filter = async (p) => {
   await p.locator('#vFilter').click();
   await p.locator('#fQuery').fill('suricata');
   await p.waitForFunction(
-    () => document.querySelector('#fCount').textContent === '2 / 14',
+    () => document.querySelector('#fCount').textContent === '2 / 13',
   );
   return p.evaluate(() => {
     const listButton = document.querySelector('#vList');
@@ -121,7 +121,7 @@ const fit = async (p) => {
       })
       .map((e) => e.dataset.key || 'hero');
     return {
-      ok: cards.length === 17 && clipped.length === 0,
+      ok: cards.length === 16 && clipped.length === 0,
       cards: cards.length,
       clipped,
       boundBottom: Math.round(boundBottom),
@@ -213,7 +213,7 @@ for (const [width, height] of [
   [1280, 720],
 ]) {
   visualCheck(
-    'Board Fit places all 17 cards above the controls',
+    'Board Fit places all 16 cards above the controls',
     { width, height },
     fit,
   );

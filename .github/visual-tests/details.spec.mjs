@@ -5,7 +5,7 @@ for (const [width, height, touch] of [
   [1280, 720, false],
 ]) {
   visualCheck(
-    'All 14 project diagrams are fully visible',
+    'All 13 project diagrams are fully visible',
     { width, height, touch },
     async (p) => {
       const keys = await p
@@ -40,7 +40,7 @@ for (const [width, height, touch] of [
         (x) => x.frame < x.content - 1 || !x.clear || x.svg < 60,
       );
       return {
-        ok: keys.length === 14 && failures.length === 0,
+        ok: keys.length === 13 && failures.length === 0,
         count: keys.length,
         failures,
         measurements,

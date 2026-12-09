@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const featuredUrls = ['/kev/', '/osint/', '/worldcup26/']
+const featuredUrls = ['/toolkit/', '/worldcup26/']
   .map(path => 'https://blurxy.net' + path);
 const portfolioTitle = 'Rafiul Bari | Cybersecurity Portfolio · blurxy';
 const portfolioHeading = 'Rafiul Bari — Cybersecurity Portfolio';
@@ -63,7 +63,7 @@ test('featured links fit on the small board and are available in List', async ({
   await expect(page.locator('#traces .trace-base')).toHaveCount(0);
   await expect(listNav).toBeInViewport({ ratio: 1 });
   await page.getByRole('button', { name: 'Board', exact: true }).click();
-  await expect(page.locator('#traces .trace-base')).toHaveCount(14);
+  await expect(page.locator('#traces .trace-base')).toHaveCount(13);
   const boardNav = page.locator('.hud .featured-links');
   await checkLinks(boardNav);
   const links = await boardNav.getByRole('link').all();
@@ -118,8 +118,9 @@ test('the résumé wordmark matches the portfolio lettering', async ({ page }) =
 
 test('portfolio project pages open in the same tab as their notes', async ({ page }) => {
   for (const [key, title, label, path] of [
-    ['kev', 'KEV Watch', 'Open KEV Watch', '/kev/'],
-    ['osint', 'OSINT Field Kit', 'Open OSINT Field Kit', '/osint/'],
+    ['toolkit', 'Security Toolkit', 'Open Security Toolkit', '/toolkit/'],
+    ['osint', 'Security Toolkit', 'Open Security Toolkit', '/toolkit/'],   // old deep links open the merged card
+    ['kev', 'Security Toolkit', 'Open Security Toolkit', '/toolkit/'],
     ['worldcup', 'World Cup 2026', 'View World Cup archive', '/worldcup26/'],
   ]) {
     await page.goto('/#' + key);
