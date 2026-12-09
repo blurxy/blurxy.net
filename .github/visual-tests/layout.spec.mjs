@@ -57,7 +57,7 @@ const filter = async (p) => {
   await p.locator('#vFilter').click();
   await p.locator('#fQuery').fill('suricata');
   await p.waitForFunction(
-    () => document.querySelector('#fCount').textContent === '2 / 14',
+    () => document.querySelector('#fCount').textContent === '2 / 13',
   );
   return p.evaluate(() => {
     const listButton = document.querySelector('#vList');

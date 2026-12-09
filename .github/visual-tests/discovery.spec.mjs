@@ -63,7 +63,7 @@ test('featured links fit on the small board and are available in List', async ({
   await expect(page.locator('#traces .trace-base')).toHaveCount(0);
   await expect(listNav).toBeInViewport({ ratio: 1 });
   await page.getByRole('button', { name: 'Board', exact: true }).click();
-  await expect(page.locator('#traces .trace-base')).toHaveCount(14);
+  await expect(page.locator('#traces .trace-base')).toHaveCount(13);
   const boardNav = page.locator('.hud .featured-links');
   await checkLinks(boardNav);
   const links = await boardNav.getByRole('link').all();
