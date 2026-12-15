@@ -94,6 +94,10 @@ button { font: inherit; color: inherit; }
 .portfolio-resume { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 6px 14px;
   border: 1px solid var(--amber); border-radius: 3px; background: var(--amber); color: var(--bg);
   font: 700 14px var(--display); text-decoration: none; }
+.portfolio-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 6px; }
+.portfolio-contact a, .portfolio-contact button { display: inline-flex; align-items: center; min-height: 24px; font: 500 14px var(--mono); }
+.portfolio-contact button { background: var(--raised); border: 1px solid var(--line); border-radius: 3px; padding: 0 6px; cursor: pointer; }
+.portfolio-contact .copied { color: var(--pass); }
 .portfolio-resume:hover { background: #ffd24a; }
 @media (pointer: coarse) { .portfolio-resume { min-height: 44px; } }
 .portfolio-views { position: relative; }
@@ -111,10 +115,6 @@ button { font: inherit; color: inherit; }
 .core .tag { font: 600 11px var(--mono); color: var(--amber); letter-spacing: .14em; }
 .core h2 { margin: 10px 0 6px; font: 800 44px/0.95 var(--display); font-stretch: 112%; letter-spacing: -.01em; text-wrap: balance; }
 .core .who { font: 500 13px var(--mono); color: var(--muted); }
-.core .links { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
-.core .links a, .core .links .copy-email { font: 500 12px var(--mono); border: 1px solid var(--line); border-radius: 3px; padding: 6px 10px; text-decoration: none; background: var(--raised); cursor: pointer; }
-.core .links a:hover, .core .links .copy-email:hover { border-color: var(--amber); color: var(--amber); }
-.core .links .copy-email.copied { border-color: var(--pass); color: var(--pass); }
 
 .zone { position: absolute; font: 600 11px var(--mono); color: var(--dim); letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; }
 .zone::before { content: ""; display: inline-block; width: 18px; height: 1px; background: var(--dim); vertical-align: middle; margin-right: 8px; }
@@ -245,9 +245,7 @@ body.listmode #sheet { top: calc(44px + env(safe-area-inset-top, 0px)); }
 .core .value { margin: 0; font: 650 27px/1.2 var(--display); letter-spacing: -.025em; text-wrap: balance; }
 .core .seeking { margin: 20px 0 0; padding-left: 12px; border-left: 2px solid var(--amber); color: var(--ink); font-size: 15px; line-height: 1.5; }
 .core .education { margin: 16px 0 0; font-size: 12.5px; line-height: 1.65; color: #b5c0cc; }
-.core .links { gap: 7px; margin-top: 18px; }
 /* Contact is the recruiter's next step: it must stay legible (≥ 11 px rendered) at the 1280×720 opening zoom. */
-.core .links a, .core .links .copy-email { font-size: 13.5px; padding: 7px 10px; }
 .core .browse { display: inline-block; margin-top: 16px; color: var(--muted); font: 500 12px var(--mono); text-decoration: none; }
 .core .browse:hover { color: var(--amber); }
 /* Card footer: the browse action on its own line. */
@@ -289,7 +287,6 @@ body.listmode #sheet { top: calc(44px + env(safe-area-inset-top, 0px)); }
   .core h2 { font-size: 44px; }
   .core .value { font-size: 24px; }
   .core .role { font-size: 15px; }
-  .core .links a, .core .links .copy-email { min-height: 40px; display: inline-flex; align-items: center; }
   #list .mod.featured .mn { font-size: 24px; }
   #list .mod.featured .md { font-size: 14.5px; }
   #list .mod.featured .mh, #list .mod.featured .mb, #list .mod.featured .mf { padding-inline: 14px; }
@@ -536,7 +533,7 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
   <div class="kh-top"><strong id="kbdHelpTitle">Keyboard shortcuts</strong><button type="button" class="tbtn" id="kbdHelpClose" aria-label="Close keyboard shortcuts">×</button></div>
   <dl class="kh-list">
     <div><dt><kbd>/</kbd></dt><dd>Search projects</dd></div>
-    <div><dt><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></dt><dd>Pan board or move focus between modules</dd></div>
+    <div><dt><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></dt><dd>Pan the board or move focus between modules. Use ← and → to move between status filters.</dd></div>
     <div><dt><kbd>Enter</kbd></dt><dd>Open focused module</dd></div>
     <div><dt><kbd>Home</kbd></dt><dd>Reset view to Home</dd></div>
     <div><dt><kbd>F</kbd></dt><dd>Fit all modules</dd></div>
@@ -559,14 +556,14 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
     <option value="systems">Research</option>
     <option value="builds">Builds</option>
   </select>
-  <div class="f-statuses" id="fStatuses" role="group" aria-label="Filter by status">
+  <div class="f-statuses" id="fStatuses" role="toolbar" aria-label="Filter by status">
     <button type="button" class="fbtn" data-status="all" aria-pressed="true">ALL</button>
-    <button type="button" class="fbtn" data-status="lab" aria-pressed="false">LAB</button>
-    <button type="button" class="fbtn" data-status="repo" aria-pressed="false">REPO</button>
-    <button type="button" class="fbtn" data-status="live" aria-pressed="false">LIVE</button>
-    <button type="button" class="fbtn" data-status="private" aria-pressed="false">PRIVATE</button>
-    <button type="button" class="fbtn" data-status="beta" aria-pressed="false">BETA</button>
-    <button type="button" class="fbtn" data-status="archived" aria-pressed="false">ARCHIVED</button>
+    <button type="button" class="fbtn" tabindex="-1" data-status="lab" aria-pressed="false">LAB</button>
+    <button type="button" class="fbtn" tabindex="-1" data-status="repo" aria-pressed="false">REPO</button>
+    <button type="button" class="fbtn" tabindex="-1" data-status="live" aria-pressed="false">LIVE</button>
+    <button type="button" class="fbtn" tabindex="-1" data-status="private" aria-pressed="false">PRIVATE</button>
+    <button type="button" class="fbtn" tabindex="-1" data-status="beta" aria-pressed="false">BETA</button>
+    <button type="button" class="fbtn" tabindex="-1" data-status="archived" aria-pressed="false">ARCHIVED</button>
   </div>
   <div class="f-meta">
     <span class="f-count" id="fCount">14 / 14</span>
@@ -580,9 +577,15 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
       <h1>Rafiul Bari — Cybersecurity Portfolio</h1>
       <p>I’m a cybersecurity student at CUNY City Tech building tools for open-source investigations, vulnerability tracking, and security detection.</p>
       <noscript>
-        <p>I’m seeking security internships and full-time entry-level roles. <a href="mailto:rafiulbari70@gmail.com">Contact me by email</a>.</p>
+        <p>I’m seeking security internships and full-time entry-level roles.</p>
         <p>The interactive board needs JavaScript. Explore the featured pages below or find my projects on <a href="https://github.com/blurxy">GitHub</a>.</p>
       </noscript>
+      <div class="portfolio-contact" role="group" aria-label="Contact">
+        <a href="mailto:rafiulbari70@gmail.com">rafiulbari70@gmail.com</a>
+        <button type="button" class="copy-email" hidden data-copy-email="rafiulbari70@gmail.com" aria-label="Copy email address rafiulbari70@gmail.com">Copy email</button>
+        <a href="https://linkedin.com/in/rafiul-bari" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a href="https://github.com/blurxy" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
     </div>
     <a class="portfolio-resume" href="https://blurxy.net/resume">Résumé</a>
   </header>
@@ -965,7 +968,6 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
     <p class="value">I test where security controls fail and build code-enforced limits.</p>
     <p class="seeking">Graduating this December — seeking security <br>internships and full-time entry-level roles.</p>
     <p class="education">CUNY New York City College of Technology · Cybersecurity<br>Coursework complete December 2026<br>Commencement Spring 2027</p>
-    <div class="links" aria-label="Contact"><a href="mailto:rafiulbari70@gmail.com" draggable="false">rafiulbari70@gmail.com</a><button type="button" class="copy-email" data-copy-email="rafiulbari70@gmail.com" aria-label="Copy email address rafiulbari70@gmail.com" draggable="false">Copy email</button><a href="https://linkedin.com/in/rafiul-bari" target="_blank" rel="noopener" draggable="false">LinkedIn ↗</a><a href="https://github.com/blurxy" target="_blank" rel="noopener" draggable="false">GitHub ↗</a></div>
     <div class="foot"><a href="#projects" class="browse" draggable="false">Explore all ${MODS.length} projects ↓</a></div>`;
   world.appendChild(core);
 
@@ -1785,6 +1787,7 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
     $('live').textContent = ok ? 'Email copied: ' + email : 'Could not copy automatically. Email address is ' + email;
     btn._copyTimer = setTimeout(() => { btn.textContent = 'Copy email'; btn.classList.remove('copied'); }, 2000);
   }
+  document.querySelector('.portfolio-contact .copy-email').hidden = false;
   document.addEventListener('click', e => {
     const btn = e.target.closest('[data-copy-email]');
     if (!btn) return;
@@ -2084,6 +2087,26 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
   $('fQuery').addEventListener('input', e => { filter.q = e.target.value; applyFilter({ panBoard: true }); });
   $('fClear').addEventListener('click', () => { $('fQuery').value = ''; filter.q = ''; applyFilter({ panBoard: true }); $('fQuery').focus(); });
   $('fZone').addEventListener('change', e => { filter.zone = e.target.value; applyFilter({ panBoard: true }); });
+  const statusButtons = [...$('fStatuses').querySelectorAll('.fbtn')];
+  $('fStatuses').addEventListener('focusin', e => {
+    if (!statusButtons.includes(e.target)) return;
+    statusButtons.forEach(button => { button.tabIndex = button === e.target ? 0 : -1; });
+  });
+  $('fStatuses').addEventListener('keydown', e => {
+    const index = statusButtons.indexOf(e.target);
+    if (index < 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const last = statusButtons.length - 1;
+    const next = {
+      ArrowLeft: (index + last) % statusButtons.length,
+      ArrowRight: (index + 1) % statusButtons.length,
+      Home: 0,
+      End: last,
+    };
+    if (!Object.hasOwn(next, e.key)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    statusButtons[next[e.key]].focus();
+  });
   $('fStatuses').addEventListener('click', e => {
     const b = e.target.closest('.fbtn'); if (!b) return;
     filter.status = b.dataset.status; applyFilter({ panBoard: true });

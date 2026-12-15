@@ -131,3 +131,56 @@ test('portfolio project pages open in the same tab as their notes', async ({ pag
     await expect(sheet.getByRole('link', { name: /Source/ })).toHaveAttribute('target', '_blank');
   }
 });
+
+for (const [width, height] of [[1280, 720], [1366, 768], [390, 844]]) {
+  test(`contact actions stay readable at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const contact = page.getByRole('group', { name: 'Contact', exact: true });
+    const links = contact.getByRole('link');
+    await expect(links).toHaveCount(3);
+    for (const action of [...await links.all(), contact.getByRole('button')]) {
+      await expect(action).toBeInViewport({ ratio: 1 });
+      const renderedFontSize = await action.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        return parseFloat(getComputedStyle(el).fontSize) * box.width / el.offsetWidth;
+      });
+      expect(renderedFontSize).toBeGreaterThanOrEqual(13);
+    }
+  });
+}
+
+test('status filters use one tab stop and contact follows the filter controls', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  const statuses = page.getByRole('toolbar', { name: 'Filter by status' });
+  const all = statuses.getByRole('button', { name: 'ALL', exact: true });
+  const lab = statuses.getByRole('button', { name: 'LAB', exact: true });
+  const archived = statuses.getByRole('button', { name: 'ARCHIVED' });
+  const email = page.getByRole('link', { name: 'rafiulbari70@gmail.com' });
+
+  await page.keyboard.press('/');
+  await expect(page.locator('#fQuery')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#fZone')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(all).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(email).toBeFocused();
+
+  await page.keyboard.press('Shift+Tab');
+  await expect(all).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(lab).toBeFocused();
+  await expect(all).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Enter');
+  await expect(lab).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('End');
+  await expect(archived).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(all).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(all).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Tab');
+  await expect(email).toBeFocused();
+});
