@@ -89,6 +89,8 @@ button { font: inherit; color: inherit; }
 
 .zone { position: absolute; font: 600 11px var(--mono); color: var(--dim); letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; }
 @media (max-width: 1059px) { #world .zone[data-zone="security"] { width: 280px; white-space: normal; } }
+#world .zone { background: var(--bg); padding-right: 8px; }
+#shClose .kbd { white-space: pre; }
 .zone::before { content: ""; display: inline-block; width: 18px; height: 1px; background: var(--dim); vertical-align: middle; margin-right: 8px; }
 
 .mod { position: absolute; width: 272px; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 2px; padding: 0; cursor: pointer; display: grid; transition: border-color .15s; }
@@ -2036,7 +2038,8 @@ button { font: inherit; color: inherit; }
     const experienceCard = resume.cloneNode(true);
     experienceCard.removeAttribute('id');
     experienceCard.onclick = () => open('resume', false, experienceCard);
-    content.appendChild(experienceCard);
+    // Experience leads the list; while filtering, matching projects come first.
+    if (active) content.append(experienceCard); else content.prepend(experienceCard);
 
     const collection = document.createElement('div'); collection.className = 'journal-collection';
     const h = document.createElement('div'); h.className = 'zone'; h.textContent = 'From the journal'; collection.appendChild(h);

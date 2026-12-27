@@ -269,3 +269,10 @@ test('the quiet motion control persists and leaves no running animations while p
   await expect(motion).toHaveAttribute('aria-pressed', 'false');
   expect(await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length)).toBe(0);
 });
+
+test('Experience sits between the name card and the projects in List', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+  const y = async text => (await page.locator('#list').getByText(text, { exact: true }).first().boundingBox()).y;
+  expect(await y('Experience')).toBeLessThan(await y('IDS Rule Evaluation'));
+});
