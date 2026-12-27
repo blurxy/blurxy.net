@@ -20,9 +20,7 @@ a { color:inherit; text-decoration:none; } a:hover { text-decoration:underline; 
 .toolbar button { font:inherit; color:var(--ink); background:var(--paper); padding:9px 12px; border:1px solid var(--line); border-radius:3px; cursor:pointer; }
 .document { max-width:1012px; margin:8px auto 48px; padding:44px; background:var(--paper); border:1px solid var(--line); border-top:3px solid var(--amber); }
 .identity { padding-bottom:24px; border-bottom:1px solid var(--line); }
-.identity-top { display:flex; justify-content:space-between; align-items:center; gap:20px; }
 .kicker { margin:0; color:var(--amber); font:500 11px var(--mono); letter-spacing:.12em; text-transform:uppercase; }
-.handle { font:500 12px var(--mono); color:var(--muted); }
 h1 { margin:10px 0 9px; font:800 50px/1 var(--display); letter-spacing:-.045em; }
 .focus { margin:0; font-size:15px; font-weight:600; color:var(--ink); }
 .contact { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; margin-top:15px; font:400 11px/1.6 var(--mono); color:var(--muted); }
@@ -58,15 +56,13 @@ ul { padding-left:16px; margin:9px 0 0; } li { margin:0 0 7px; }
  .contact a { min-width:0; overflow-wrap:anywhere; }
 }
 @media screen and (pointer:coarse) {
- .toolbar .actions a, .contact a, .copy-email { min-height:36px; }
+ .toolbar .actions a, .contact a, .copy-email, .toolbar button { min-height:44px; }
 }
 @media screen and (max-width:760px) {
  .toolbar .actions { flex-wrap:wrap; gap:12px; }
  .document { margin:0 12px 24px; padding:24px 20px; } h1 { font-size:42px; }
  .columns { grid-template-columns:1fr; gap:26px; } .side-column { border-left:0; border-top:1px solid var(--line); padding:24px 0 0; }
- .contact { font-size:10px; } .identity-top { gap:12px; } .kicker { font-size:10px; }
-}
-@media screen and (max-width:360px) {
+ .contact { font-size:10px; } .kicker { font-size:10px; }
 }
 /* Native letter pagination: no scaling tricks, fixed heights, clipping, or animated print content. */
 @page { size:letter; margin:.42in .45in; }
@@ -77,7 +73,7 @@ ul { padding-left:16px; margin:9px 0 0; } li { margin:0 0 7px; }
  .blurxy-page-bar, .copy-email { display:none !important; }
  .document { width:auto; max-width:none; margin:0; padding:0; border:0; }
  .identity { padding-bottom:11px; border-top:3px solid #a77a00; padding-top:10px; }
- .kicker { font-size:7pt; } .handle { display:none !important; }
+ .kicker { font-size:7pt; }
  h1 { margin:7px 0 6px; font-size:29pt; }
  .focus { font-size:9pt; }
  .contact { gap:3px 11px; margin-top:9px; font-size:7pt; line-height:1.45; }
@@ -116,7 +112,7 @@ ul { padding-left:16px; margin:9px 0 0; } li { margin:0 0 7px; }
 </header>
 <main class="document">
 <header class="identity">
- <div class="identity-top"><p class="kicker">Professional record</p><span class="handle">blurxy</span></div>
+ <p class="kicker">Professional record</p>
  <h1>Rafiul Bari</h1>
  <p class="focus">Security engineering · Detection &amp; automation · Identity &amp; access</p>
  <div class="contact"><span>Brooklyn, NY</span><a href="mailto:rafiulbari70@gmail.com">rafiulbari70@<wbr>gmail.com</a><button type="button" class="copy-email" data-copy-email="rafiulbari70@gmail.com" aria-label="Copy email address rafiulbari70@gmail.com">Copy email</button><a href="https://linkedin.com/in/rafiul-bari">linkedin.com/in/<wbr>rafiul-bari</a><a href="https://github.com/blurxy">github.com/<wbr>blurxy</a></div>
@@ -127,8 +123,8 @@ ul { padding-left:16px; margin:9px 0 0; } li { margin:0 0 7px; }
   <section aria-labelledby="experience"><h2 id="experience">Experience</h2>
 <article class="job"><div class="job-heading"><h3>Share the Health</h3><span class="dates">Jul 2025 – Present</span></div><p class="job-role">Operations &amp; Systems Associate</p><p class="promotion">Promoted from Operations Assistant, July 2026.</p><ul>
 <li>Administer Slack, Asana and Google Workspace. Audited 17 core staff's accounts; caught a migration that would deactivate an active account (62 open tasks). Audited ~7,000 files; drafted 2FA/access-review policy.</li>
-<li>Built intake with approvals and audit trail; resolved 69/74 requests. Rollout paused.</li>
-<li>Built volunteer portal with expiring per-record tokens; 53 links remain unsent.</li>
+<li>Built intake with approvals and audit trail; resolved 69/74 requests.</li>
+<li>Built volunteer portal with expiring per-record tokens.</li>
 <li>Migrated 555 records into Airtable (20% had email); escalated ambiguous matches, preserved rollback tables. Maintain 54 live automations.</li></ul></article>
 <article class="job"><div class="job-heading"><h3>Bari &amp; Sons Construction Inc.</h3><span class="dates">Feb 2018 – Present</span></div><p class="job-role">Vice President</p><ul>
 <li>Drafted 47 job contracts since 2022; built Python draft service with human review.</li></ul></article>

@@ -6,7 +6,7 @@ entry-level roles.
 
 Live at **https://blurxy.net** — "follow the evidence".
 
-The portfolio is a static board (`index.html`, no build step) with 14 projects,
+The portfolio is a static board (`index.html`, no build step) with 13 projects,
 an Experience card, and Investigation Notes. The board, résumé, and project
 pages share a wordmark and self-hosted fonts.
 
@@ -75,9 +75,9 @@ and open http://localhost:8000, or `npx wrangler dev`.
 
 ## Pull request checks
 
-PRs targeting `main` run HTML and link checks plus 30 Chromium visual checks
+PRs targeting `main` run HTML and link checks plus Chromium visual checks
 against a loopback preview of the checked-out files. The visual job covers
-journal spacing, sheet clipping, search and filter controls, board Fit,
+journal spacing, sheet clipping, search and filter controls, board Home,
 résumé layout and text resizing, print controls, and journal contrast.
 It saves measurements, screenshots, and traces for failed cases.
 
