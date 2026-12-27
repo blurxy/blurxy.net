@@ -139,7 +139,7 @@ for (const [width, height] of [[1280, 720], [1366, 768], [820, 1180], [390, 844]
         [/rafiulbari70@gmail.com/, 'mailto:rafiulbari70@gmail.com'],
         [/LinkedIn/, 'https://linkedin.com/in/rafiul-bari'],
         [/GitHub/, 'https://github.com/blurxy'],
-        [/Résumé/, '/resume'],
+        [/Résumé/, 'https://blurxy.net/resume'],
       ]) {
         await expect(contact.getByRole('link', { name })).toHaveAttribute('href', href);
         await expect(nameCard.locator('[href="' + href + '"]')).toHaveCount(1);
@@ -235,7 +235,7 @@ test('Experience and the full résumé present the approved employer and claims'
   await expect(sheet).not.toContainText(/Plant Powered|Rollout paused|53 links remain unsent/i);
   expect(await page.locator('script[type="application/ld+json"]').textContent().then(JSON.parse))
     .toHaveProperty('author.worksFor.name', 'Share the Health');
-  await expect(sheet.getByRole('link', { name: /résumé/i })).toHaveAttribute('href', '/resume');
+  await expect(sheet.getByRole('link', { name: /résumé/i })).toHaveAttribute('href', 'https://blurxy.net/resume');
   await page.goto('/resume');
   await expect(page.getByRole('heading', { name: 'Share the Health' })).toBeVisible();
   await expect(page.locator('main')).not.toContainText(/Plant Powered|Rollout paused|53 links remain unsent/i);
