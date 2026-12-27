@@ -49,7 +49,7 @@ for (const [width, height, touch] of [
   );
 }
 visualCheck(
-  'Landscape drawer fits and conceals covered controls',
+  'Landscape drawer scrolls without covering the camera controls',
   { width: 568, height: 260 },
   async (p) => {
     await p.locator('#vBoard').click();
@@ -62,16 +62,13 @@ visualCheck(
       return {
         barBottom: Math.round(bar.bottom),
         resetBottom: Math.round(reset.bottom),
-        visibleLinks: [...document.querySelectorAll('.hud a')].filter(
-          (e) => getComputedStyle(e).visibility === 'visible',
-        ).length,
+        cameraTop: Math.round(document.querySelector('.zoomer').getBoundingClientRect().top),
       };
     });
     return {
       ok:
-        detail.barBottom <= 260 &&
-        detail.resetBottom <= 260 &&
-        detail.visibleLinks === 0,
+        detail.barBottom <= detail.cameraTop &&
+        detail.resetBottom <= detail.barBottom,
       ...detail,
     };
   },
@@ -80,6 +77,7 @@ visualCheck(
   'Tablet search and section labels fit',
   { width: 768, height: 720, path: '/?zone=security' },
   async (p) => {
+    await p.locator('#vFilter').click();
     const widths = await p.evaluate(() => {
       const canvas = document.createElement('canvas').getContext('2d');
       return ['fZone', 'fQuery'].map((id) => {

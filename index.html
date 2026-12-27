@@ -22,15 +22,16 @@
 <meta name="twitter:image" content="https://blurxy.net/og.png">
 <meta name="twitter:image:alt" content="blurxy — Rafiul Bari, cybersecurity student at CUNY City Tech. Follow the evidence.">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite","name":"blurxy","url":"https://blurxy.net/","description":"Security investigations, OSINT tools, and practical security engineering by Rafiul Bari, cybersecurity student at CUNY City Tech.","author":{"@type":"Person","name":"Rafiul Bari","alternateName":"blurxy","url":"https://blurxy.net/","sameAs":["https://github.com/blurxy","https://linkedin.com/in/rafiul-bari"]}}
+{"@context":"https://schema.org","@type":"WebSite","name":"blurxy","url":"https://blurxy.net/","description":"Security investigations, OSINT tools, and practical security engineering by Rafiul Bari, cybersecurity student at CUNY City Tech.","author":{"@type":"Person","name":"Rafiul Bari","alternateName":"blurxy","worksFor":{"@type":"Organization","name":"Share the Health"},"url":"https://blurxy.net/","sameAs":["https://github.com/blurxy","https://linkedin.com/in/rafiul-bari"]}}
 </script>
 <link rel="stylesheet" href="/assets/blurxy-v1.css">
 <style>
 /* Layout: a 2D engineering schematic you pan and zoom. Rafiul is the core; each project is a module wired to it,
-   with a spec sheet that opens on click. Design-tool chrome (rulers, crosshair, coordinates) frames the board.
+   with a spec sheet that opens on click.
    Single dark theme by choice: industrial instrument panel. */
 :root {
   --bg: #08090c; --grid: #11161c; --grid-major: #1a212a; --panel: #0e1217; --raised: #141a21; --line: #26303b;
+  --bar-height: calc(52px + env(safe-area-inset-top, 0px));
   --ink: #e9edf1; --muted: #8893a1; --dim: #78838f; --amber: #f2b705; --pass: #39d98a; --trace: #3a4654;
   --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -47,63 +48,34 @@ button { font: inherit; color: inherit; }
 #world :focus-visible { outline-width: 2px; outline-offset: 2px; outline-width: round(up, calc(2px / var(--s, 1)), 1px); outline-offset: round(up, calc(2px / var(--s, 1)), 1px); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* ---- chrome: top bar, rulers, HUD ---- */
-.bar { position: fixed; top: 0; left: 0; right: 0; z-index: 30; height: calc(44px + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px);
+/* ---- top bar and camera controls ---- */
+.bar { position: fixed; inset: 0 0 auto; z-index: 30; height: var(--bar-height); padding-top: env(safe-area-inset-top, 0px);
   padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px));
-  display: flex; align-items: center; gap: 14px; background: color-mix(in srgb, var(--bg) 88%, transparent); border-bottom: 1px solid var(--line); backdrop-filter: blur(6px); }
-.crumb { font: 500 12px var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  display: flex; align-items: center; gap: 8px; background: color-mix(in srgb, var(--bg) 94%, transparent);
+  border-bottom: 1px solid var(--line); backdrop-filter: blur(6px); }
 .spacer { flex: 1; }
-.tbtn { background: var(--raised); border: 1px solid var(--line); border-radius: 3px; padding: 5px 10px; font: 500 12px var(--mono); cursor: pointer; white-space: nowrap; }
+.tbtn { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
+  background: var(--raised); border: 1px solid var(--line); border-radius: 3px; padding: 5px 10px;
+  font: 500 12px var(--mono); cursor: pointer; white-space: nowrap; text-decoration: none; }
 .tbtn:hover { border-color: var(--muted); }
-@media (pointer: coarse) { .tbtn { min-height: 44px; padding: 10px 14px; } .kbd { display: none; } }
-/* In the 44px top bar, full-height buttons touched both edges; inset them (still well above the 24px target minimum). */
-@media (pointer: coarse) { .bar .tbtn { min-height: 36px; padding: 6px 14px; } }
 .tbtn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.ruler { position: absolute; z-index: 20; background: var(--panel); pointer-events: none; }
-.ruler.x { top: 0; left: 22px; right: 0; height: 22px; border-bottom: 1px solid var(--line); }
-.ruler.y { top: 22px; left: 0; bottom: 0; width: 22px; border-right: 1px solid var(--line); }
-.ruler canvas { display: block; }
-.corner { position: absolute; z-index: 21; top: 0; left: 0; width: 22px; height: 22px; background: var(--panel); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.hud { position: fixed; z-index: 25; left: 34px; right: 260px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 6px 8px; flex-wrap: wrap; align-items: center; pointer-events: none; }
-.hud span { white-space: pre; font: 500 11.5px/1.4 var(--mono); color: var(--muted); background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--line); border-radius: 3px; padding: 3px 8px; font-variant-numeric: tabular-nums; }
-.hud a { white-space: nowrap; font: 500 11.5px/1.4 var(--mono); color: var(--muted); background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--line); border-radius: 3px; padding: 3px 8px; text-decoration: none; pointer-events: auto; }
-.hud a:hover, .hud a:focus-visible { color: var(--amber); border-color: var(--amber); }
-.featured-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; max-width: 100%; }
-.featured-links a {
-  display: inline-flex; align-items: center; min-height: 24px; padding: 3px 8px;
-  border: 1px solid var(--line); border-radius: 3px; background: var(--panel);
-  color: var(--ink); font: 500 11.5px/1.4 var(--mono); text-decoration: none; white-space: nowrap;
-}
-.hud .featured-links a { color: var(--ink); background: var(--panel); }
-.featured-links a:is(:hover, :focus-visible), .hud .featured-links a:is(:hover, :focus-visible) {
-  color: var(--amber); border-color: var(--amber);
-}
-.zoomer { position: fixed; z-index: 25; right: max(14px, env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 6px; }
-
-/* The content row follows the introduction even when its text wraps. */
-.portfolio { position: fixed; inset: calc(44px + env(safe-area-inset-top, 0px)) 0 0; display: grid; grid-template-rows: auto minmax(0, 1fr); }
-.portfolio-intro {
-  padding: 12px max(16px, env(safe-area-inset-right, 0px), calc((100% - 1060px) / 2)) 12px
-    max(16px, env(safe-area-inset-left, 0px), calc((100% - 1060px) / 2));
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
-  background: var(--bg); border-bottom: 1px solid var(--line);
-}
-.portfolio-intro > div { flex: 1 1 24rem; min-width: 0; }
-.portfolio-intro h1 { margin: 0; font: 750 clamp(20px, 2.5vw, 28px)/1.15 var(--display); }
-.portfolio-intro p { margin: 5px 0 0; color: #c4cdd6; line-height: 1.45; }
-.portfolio-resume { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 6px 14px;
-  border: 1px solid var(--amber); border-radius: 3px; background: var(--amber); color: var(--bg);
-  font: 700 14px var(--display); text-decoration: none; }
-.portfolio-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 6px; }
-.portfolio-contact a, .portfolio-contact button { display: inline-flex; align-items: center; min-height: 24px; font: 500 14px var(--mono); }
-.portfolio-contact button { background: var(--raised); border: 1px solid var(--line); border-radius: 3px; padding: 0 6px; cursor: pointer; }
-.portfolio-contact .copied { color: var(--pass); }
-.portfolio-resume:hover { background: #ffd24a; }
-@media (pointer: coarse) { .portfolio-resume { min-height: 44px; } }
-.portfolio-views { position: relative; }
+.bar .tbtn { min-height: 36px; }
+.view-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; }
+.view-switch .tbtn { border: 0; border-radius: 3px; background: transparent; color: var(--muted); }
+.view-switch .tbtn[aria-pressed="true"] { background: var(--raised); color: var(--ink); box-shadow: inset 0 -2px var(--amber); }
+.view-switch .tbtn:focus-visible { z-index: 1; }
+.bar .quiet { background: transparent; border-color: transparent; color: var(--muted); }
+.bar .quiet:hover { color: var(--ink); border-color: var(--line); }
+.bar .resume-link { color: var(--amber); }
+#vFilter { position: relative; }
+#vFilter.is-active { border-color: var(--amber); color: var(--amber); }
+#vFilter.is-active::after { content: ""; position: absolute; inset: 4px 4px auto auto; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.zoomer { position: fixed; z-index: 25; right: max(14px, env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 4px; }
+.portfolio { position: absolute; inset: var(--bar-height) 0 0; overflow: clip; }
+@media (pointer: coarse) { .bar .tbtn { min-height: 44px; } }
 
 /* ---- the board ---- */
-#stage { position: absolute; inset: 22px 0 0 22px; overflow: clip; cursor: grab; touch-action: none; }
+#stage { position: absolute; inset: 0; overflow: clip; cursor: grab; touch-action: none; }
 #stage.drag { cursor: grabbing; }
 #grid { position: absolute; inset: 0; }
 #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
@@ -113,10 +85,10 @@ button { font: inherit; color: inherit; }
 
 .core { position: absolute; width: 440px; padding: 22px 24px 20px; background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--amber); }
 .core .tag { font: 600 11px var(--mono); color: var(--amber); letter-spacing: .14em; }
-.core h2 { margin: 10px 0 6px; font: 800 44px/0.95 var(--display); font-stretch: 112%; letter-spacing: -.01em; text-wrap: balance; }
-.core .who { font: 500 13px var(--mono); color: var(--muted); }
+.core h1 { margin: 10px 0 6px; font: 800 44px/0.95 var(--display); font-stretch: 112%; letter-spacing: -.01em; text-wrap: balance; }
 
 .zone { position: absolute; font: 600 11px var(--mono); color: var(--dim); letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; }
+@media (max-width: 1059px) { #world .zone[data-zone="security"] { width: 280px; white-space: normal; } }
 .zone::before { content: ""; display: inline-block; width: 18px; height: 1px; background: var(--dim); vertical-align: middle; margin-right: 8px; }
 
 .mod { position: absolute; width: 272px; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 2px; padding: 0; cursor: pointer; display: grid; transition: border-color .15s; }
@@ -134,7 +106,7 @@ button { font: inherit; color: inherit; }
 .mod .mf b { color: var(--muted); font-weight: 500; }
 
 /* ---- spec sheet ---- */
-#sheet { position: fixed; z-index: 40; top: calc(66px + env(safe-area-inset-top, 0px)); right: 0; bottom: 0; width: min(440px, 100%); background: var(--panel); border-left: 1px solid var(--line);
+#sheet { position: absolute; z-index: 40; top: 0; right: 0; bottom: 0; width: min(440px, 100%); background: var(--panel); border-left: 1px solid var(--line);
   transform: translateX(100%); transition: transform .22s ease; overflow-y: auto; padding: 20px max(20px, env(safe-area-inset-right, 0px)) calc(32px + env(safe-area-inset-bottom, 0px)) 20px; display: grid; gap: 16px; align-content: start; }
 #sheet.open { transform: none; }
 #shTitle:focus, #sheet:focus { outline: none; }
@@ -154,9 +126,10 @@ button { font: inherit; color: inherit; }
 .blk h3 { margin: 0 0 8px; font: 600 11px var(--mono); color: var(--amber); letter-spacing: .14em; text-transform: uppercase; }
 .blk ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; color: #c9d0d7; font-size: 14px; line-height: 1.5; }
 .acts { display: flex; gap: 8px; flex-wrap: wrap; }
-.acts a { font: 600 12.5px var(--mono); text-decoration: none; padding: 8px 12px; border-radius: 3px; border: 1px solid var(--line); background: var(--raised); }
+.acts a { display: inline-flex; align-items: center; font: 600 12.5px var(--mono); text-decoration: none; padding: 8px 12px; border-radius: 3px; border: 1px solid var(--line); background: var(--raised); }
 .acts a:hover { border-color: var(--amber); color: var(--amber); }
 .acts a.pri { background: var(--amber); color: #111; border-color: var(--amber); }
+@media (pointer: coarse) { .acts a, .sh-link { min-height: 44px; } }
 .acts a.pri:hover { filter: brightness(1.08); color: #111; }
 .acts .soon { font: 600 12.5px var(--mono); padding: 8px 12px; border-radius: 3px; border: 1px dashed var(--line); color: var(--muted); }
 
@@ -169,18 +142,12 @@ button { font: inherit; color: inherit; }
 #list .core, #list .journal, #list .mod { position: static; width: auto; }
 #list .mods { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; }
 #list .zone { position: static; margin-top: 10px; margin-bottom: -4px; white-space: normal; line-height: 1.5; }
-body.listmode #stage, body.listmode .ruler, body.listmode .corner, body.listmode .hud, body.listmode .zoomer { display: none; }
-body.listmode #sheet { top: calc(44px + env(safe-area-inset-top, 0px)); }
-/* While a sheet is open the zoom buttons move left of it instead of hiding under it; on narrow screens the sheet covers everything, so they hide. */
+/* Move camera controls beside the open sheet on wide screens. */
 @media (min-width: 761px) { body.sheetopen .zoomer { right: calc(min(440px, 100%) + 14px); } body.sheetopen #boardEmpty { left: calc((100% - min(440px, 100%)) / 2); } }
-@media (min-width: 1101px) { body.sheetopen .hud { right: calc(min(440px, 100%) + 250px); } }
 @media (max-width: 760px) {
   #sheet { width: 100%; border-left: 0; }
   #sheet:has(> .journal-entries) { grid-template-columns: minmax(0, 36rem); justify-content: center; }
-  body.sheetopen .zoomer { visibility: hidden; }
 }
-@media (max-width: 1100px) { body.sheetopen .hud { display: none; } }
-@media (max-width: 760px) { .core h2 { font-size: 38px; } .crumb { display: none; } .core .seeking br { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 /* v2 / quiet instrument. Text and chrome stay on a flat plane; only the substrate tilts.
@@ -196,10 +163,9 @@ body.listmode #sheet { top: calc(44px + env(safe-area-inset-top, 0px)); }
 #depth { z-index: 5; }
 /* A lifted card keeps its old footprint clickable, so the pointer never falls through the gap it leaves. */
 #world .mod::before { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 8px; }
-/* HUD readouts change often; keep each one from invalidating page layout. */
-.hud span { contain: layout paint; }
-#vMotion[aria-pressed="false"] { color: var(--muted); }
-@media (max-width: 760px) { #vMotion { display: none; } }
+#vMotion svg { width: 18px; height: 18px; }
+#vMotion .motion-off { visibility: hidden; }
+#vMotion[aria-pressed="false"] .motion-off { visibility: visible; }
 /* An optical texture, not an animated filter over text. */
 #scanline { position: absolute; inset: -24px 0; pointer-events: none; opacity: 0;
   background: repeating-linear-gradient(0deg, transparent 0 5px, #b9c5d9 5px 6px); }
@@ -216,7 +182,6 @@ body.listmode #sheet { top: calc(44px + env(safe-area-inset-top, 0px)); }
 .mod.sel { box-shadow: none; }
 #list .mod { position: relative; }
 #world .core { box-shadow: 0 18px 50px -24px #000a; }
-.hud #hClock { color: #9aa3ae; }
 @media (prefers-reduced-motion: no-preference) {
   .mod { transition: transform 280ms cubic-bezier(.22,1,.36,1); }
   .mod::after, .trace-highlight { transition: opacity 220ms ease-out; }
@@ -239,20 +204,41 @@ body.listmode #sheet { top: calc(44px + env(safe-area-inset-top, 0px)); }
 /* v3 / follow the evidence. The opening camera frames the core and four security projects.
    The remaining projects retain their board positions and can also be read in order in List. */
 .core { width: 480px; padding: 24px; }
-.core h2 { font-size: 54px; margin: 12px 0 8px; }
-.core .who { font-size: 11.5px; }
-.core .role { margin: 20px 0 8px; font: 600 16px/1.4 var(--display); }
+.core h1 { font-size: 54px; margin: 12px 0 8px; }
+.core .role { margin: 10px 0 12px; font: 600 16px/1.4 var(--display); }
 .core .value { margin: 0; font: 650 27px/1.2 var(--display); letter-spacing: -.025em; text-wrap: balance; }
-.core .seeking { margin: 20px 0 0; padding-left: 12px; border-left: 2px solid var(--amber); color: var(--ink); font-size: 15px; line-height: 1.5; }
-.core .education { margin: 16px 0 0; font-size: 12.5px; line-height: 1.65; color: #b5c0cc; }
-/* Contact is the recruiter's next step: it must stay legible (≥ 11 px rendered) at the 1280×720 opening zoom. */
-.core .browse { display: inline-block; margin-top: 16px; color: var(--muted); font: 500 12px var(--mono); text-decoration: none; }
-.core .browse:hover { color: var(--amber); }
-/* Card footer: the browse action on its own line. */
-.core .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; margin-top: 16px; }
-.core .foot .browse { margin-top: 0; }
+.core .seeking { margin: 14px 0 0; padding-left: 12px; border-left: 2px solid var(--amber); color: var(--ink); font-size: 15px; line-height: 1.5; }
+.core .education { margin: 10px 0 0; font-size: 12.5px; line-height: 1.65; color: #b5c0cc; }
+.core-contact { display: grid; gap: 3px; align-content: center; margin-top: 15px; padding-top: 9px; border-top: 1px solid var(--line); }
+.core-contact > div { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 14px; }
+.core-contact a, .core-contact button { display: inline-flex; align-items: center; min-height: 34px; font: 500 15px/1.35 var(--mono); }
+#world .core-contact :is(a, button) { font-size: 17px; }
+.core-contact a { text-decoration: underline; text-decoration-color: var(--trace); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.core-contact button { background: var(--raised); border: 1px solid var(--line); border-radius: 3px; padding: 0 8px; cursor: pointer; }
+.core-contact :is(a, button):hover { color: var(--amber); }
+.core-contact button.copied { color: var(--pass); }
+#list .core { padding: 18px 24px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px 28px; }
+#list .core h1 { font-size: clamp(30px, 4vw, 42px); }
+#list .core .value { font-size: clamp(18px, 2.3vw, 23px); text-wrap: pretty; }
+#list .core .core-contact { margin: 0; padding: 0 0 0 24px; border: 0; border-left: 1px solid var(--line); }
+@media (max-width: 820px) {
+  #list .core { grid-template-columns: minmax(0, 1fr); }
+  #list .core .core-contact { padding: 8px 0 0; border: 0; border-top: 1px solid var(--line); }
+}
+@media (max-width: 520px) {
+  #list .core { padding: 14px; gap: 10px; }
+  #list .core .core-contact { gap: 0; }
+  #list .core-contact a, #list .core-contact button { font-size: 13px; }
+}
+@media (pointer: coarse) {
+  .core-contact a, .core-contact button { min-height: 44px; }
+  #world .core-contact :is(a, button) { min-height: 52px; }
+}
+@media (max-width: 760px) and (pointer: coarse) {
+  #world .core-contact :is(a, button) { min-height: 74px; }
+}
 .mod { width: 280px; }
-.mod.featured { width: 600px; border-top: 2px solid var(--amber); background: linear-gradient(125deg, #181a17, var(--panel) 65%); }
+.mod.featured { width: 480px; border-top: 2px solid var(--amber); background: linear-gradient(125deg, #181a17, var(--panel) 65%); }
 .mod.featured .mb { padding: 16px 18px 18px; gap: 8px; }
 .mod.featured .mn { font-size: 28px; line-height: 1.1; }
 .mod.featured .md { font-size: 15.5px; line-height: 1.5; max-width: 52ch; }
@@ -284,7 +270,7 @@ body.listmode #sheet { top: calc(44px + env(safe-area-inset-top, 0px)); }
 #list .zone { margin-top: 12px; }
 @media (max-width: 760px) {
   .core { padding: 20px; }
-  .core h2 { font-size: 44px; }
+  .core h1 { font-size: 44px; }
   .core .value { font-size: 24px; }
   .core .role { font-size: 15px; }
   #list .mod.featured .mn { font-size: 24px; }
@@ -322,15 +308,14 @@ body.listmode #sheet { top: calc(44px + env(safe-area-inset-top, 0px)); }
 .resume-skills dd { margin: 0; color: #b5c0cc; font-size: 13.5px; line-height: 1.6; }
 #list .resume-teaser { position: static; width: auto; }
 
-/* v5 / project visuals, unified filter bar, archived state; footer lives in the fixed status bar */
-#vFilter { display: none; }
-.fbar { position: fixed; top: calc(44px + env(safe-area-inset-top, 0px)); left: 0; right: 0; z-index: 28; height: 42px;
+/* Search and filter disclosure */
+.fbar { position: fixed; top: var(--bar-height); left: 0; right: 0; z-index: 28; min-height: 52px;
   padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px));
-  display: flex; align-items: center; gap: 10px; background: color-mix(in srgb, var(--panel) 94%, transparent);
+  display: flex; align-items: center; gap: 10px; padding-block: 4px; background: var(--panel);
   border-bottom: 1px solid var(--line); backdrop-filter: blur(6px); }
 .f-search { position: relative; display: flex; align-items: center; flex: 1 1 240px; min-width: 110px; max-width: 260px; }
 .f-search svg { position: absolute; left: 9px; width: 13px; height: 13px; color: var(--dim); pointer-events: none; }
-.f-search input { width: 100%; height: 28px; padding: 0 32px 0 28px; background: var(--bg); color: var(--ink);
+.f-search input { width: 100%; height: 44px; padding: 0 48px 0 28px; background: var(--bg); color: var(--ink);
   border: 1px solid var(--line); border-radius: 3px; font: 500 12px var(--mono); }
 .f-search input::placeholder { color: var(--dim); }
 .f-search input::-webkit-search-cancel-button { -webkit-appearance: none; }
@@ -338,72 +323,44 @@ body.listmode #sheet { top: calc(44px + env(safe-area-inset-top, 0px)); }
 .f-search input:focus:not(:focus-visible) { outline: none; }
 .f-search .f-key { position: absolute; right: 7px; font: 500 10px/1 var(--mono); color: var(--dim);
   border: 1px solid var(--line); border-radius: 2px; padding: 2px 4px; pointer-events: none; }
-.f-search .f-clear { position: absolute; right: 4px; min-width: 24px; min-height: 24px;
+.f-search .f-clear { position: absolute; right: 0; min-width: 44px; min-height: 44px;
   background: none; border: 0; color: var(--muted); cursor: pointer; padding: 0; font: 600 13px/1 var(--mono); }
 .f-search .f-clear:hover { color: var(--ink); }
-.f-zone { height: 28px; padding: 0 24px 0 8px; background: var(--bg); color: var(--ink); border: 1px solid var(--line);
+.f-zone { height: 44px; padding: 0 24px 0 8px; background: var(--bg); color: var(--ink); border: 1px solid var(--line);
   border-radius: 3px; font: 500 11.5px var(--mono); flex: 0 1 190px; min-width: 115px; max-width: 210px; }
 .f-zone:focus { border-color: var(--amber); }
 .f-zone:focus:not(:focus-visible) { outline: none; }
 .f-statuses { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
-.fbtn { min-height: 24px; background: transparent; border: 1px solid transparent; border-radius: 3px; padding: 4px 8px;
+.fbtn { min-height: 44px; min-width: 44px; background: transparent; border: 1px solid transparent; border-radius: 3px; padding: 4px 8px;
   font: 600 11px/1.2 var(--mono); letter-spacing: .06em; color: var(--muted); cursor: pointer; white-space: nowrap; flex: 0 0 auto; }
 .fbtn:hover { color: var(--ink); border-color: var(--line); }
 .fbtn[aria-pressed="true"] { background: var(--raised); border-color: var(--amber); color: var(--amber); }
 .f-meta { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .f-count { font: 500 11.5px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.f-reset { min-height: 24px; background: var(--raised); border: 1px solid var(--line); border-radius: 3px; padding: 4px 8px;
+.f-reset { min-height: 44px; background: var(--raised); border: 1px solid var(--line); border-radius: 3px; padding: 4px 8px;
   font: 500 11px var(--mono); color: var(--amber); cursor: pointer; white-space: nowrap; }
 .f-reset:hover { border-color: var(--amber); }
 
-@media (min-width: 761px) {
-  .portfolio { top: calc(86px + env(safe-area-inset-top, 0px)); }
-  #sheet { position: absolute; top: 22px; }
-  body.listmode #sheet { top: 0; }
-}
-@media (max-width: 1120px) and (min-width: 761px) {
-  .fbar { gap: 6px; padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); }
-  .f-search { flex-basis: 150px; min-width: 104px; }
-  .f-search:not(:has(.f-clear:not([hidden]))) input { padding-right: 8px; }
-  .f-zone { flex-basis: 140px; min-width: 104px; max-width: 155px; }
-  .f-search .f-key { display: none; }
-  .f-statuses { gap: 2px; }
-  .fbtn { padding: 4px 6px; font-size: 10.5px; letter-spacing: .04em; }
-  .f-meta { gap: 6px; }
+@media (max-width: 1000px) {
+  .fbar { flex-wrap: wrap; height: auto; padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));
+    gap: 6px; box-shadow: 0 12px 32px -12px #000c;
+    max-height: calc(100dvh - var(--bar-height)); overflow-y: auto; overscroll-behavior: contain; }
+  .f-search { flex: 2 1 145px; max-width: none; }
+  .f-zone { flex: 1 1 125px; max-width: none; }
+  .f-statuses { flex: 1 1 100%; flex-wrap: wrap; }
+  .f-meta { width: 100%; justify-content: space-between; margin-left: 0; }
 }
 @media (max-width: 760px) {
-  .bar { gap: 8px; padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); }
-  .bar .tbtn { padding: 5px 9px; font-size: 11.5px; }
-  #vFilter { display: inline-flex; align-items: center; }
-  #vFilter.is-active { border-color: var(--amber); color: var(--amber); }
-  .fbar { display: none; height: auto; flex-wrap: wrap; padding: 10px max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px));
-    gap: 8px; z-index: 29; box-shadow: 0 12px 32px -12px #000c;
-    max-height: calc(100dvh - 44px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; }
-  body.filteropen .fbar { display: flex; }
-  .f-search { flex: 1 1 100%; min-width: 0; max-width: none; }
-  .f-search input { height: 38px; padding-right: 40px; font-size: 13px; }
-  .f-search .f-clear { min-width: 32px; min-height: 32px; }
-  .f-search .f-key { display: none; }
-  .f-zone { flex: 1 1 100%; width: 100%; min-width: 0; height: 36px; max-width: none; font-size: 12px; }
-  .f-statuses { flex: 1 1 100%; flex-wrap: wrap; gap: 5px; }
-  .fbtn { min-height: 34px; padding: 6px 9px; font-size: 11px; }
-  .f-meta { width: 100%; justify-content: space-between; margin-left: 0; }
-  .hud { left: 28px; right: max(10px, env(safe-area-inset-right, 0px)); bottom: calc(56px + env(safe-area-inset-bottom, 0px)); gap: 4px 5px; max-width: calc(100vw - 38px); }
-  .hud span, .hud a { font-size: 10.5px; line-height: 1.35; padding: 2px 6px; }
-  .hud .hCopy { white-space: normal; }
-  .zoomer { right: max(10px, env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); gap: 5px; }
-  .zoomer .tbtn { min-height: 36px; padding: 6px 10px; font-size: 11.5px; }
-}
-@media (max-width: 760px) and (pointer: coarse) {
-  .bar .tbtn { min-height: 36px; padding: 6px 10px; }
-  .zoomer .tbtn { min-height: 36px; padding: 6px 10px; }
-}
-@media (max-width: 760px) and (max-height: 400px) {
-  body.filteropen .hud, body.filteropen .zoomer { visibility: hidden; }
+  .bar { gap: 4px; padding-inline: max(8px, env(safe-area-inset-left, 0px)) max(8px, env(safe-area-inset-right, 0px)); }
+  .bar .tbtn { padding-inline: 7px; font-size: 11.5px; }
+  .zoomer { right: max(10px, env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (max-width: 360px) {
-  .bar { gap: 4px; padding-inline: max(8px, env(safe-area-inset-left, 0px)) max(8px, env(safe-area-inset-right, 0px)); }
-  .bar .tbtn { padding-inline: 8px; }
+  .bar { gap: 3px; padding-inline: max(6px, env(safe-area-inset-left, 0px)) max(6px, env(safe-area-inset-right, 0px)); }
+  .bar .tbtn { padding-inline: 4px; }
+}
+@media (max-height: 400px) {
+  body:not(.listmode) .fbar { max-height: calc(100dvh - var(--bar-height) - 62px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; }
 }
 @media (max-width: 480px) {
   .spec div { grid-template-columns: 92px 1fr; gap: 8px; }
@@ -437,38 +394,22 @@ body.listmode #sheet { top: calc(44px + env(safe-area-inset-top, 0px)); }
   border-radius: 2px; padding: 20px 22px; display: grid; gap: 10px; text-align: center; width: min(340px, calc(100% - 28px)); box-shadow: 0 18px 48px -16px #000c; }
 #boardEmpty p, .list-empty p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.48; }
 #boardEmpty strong, .list-empty strong { font: 700 16px/1.2 var(--display); color: var(--ink); }
-.empty-tag { font: 600 10.5px/1.2 var(--mono); color: var(--amber); letter-spacing: .14em; text-transform: uppercase; }
 .list-empty { padding: 22px 24px; border: 1px solid var(--line); border-top: 2px solid var(--amber); background: var(--panel); border-radius: 2px;
   display: grid; gap: 10px; justify-items: start; }
 
 /* 3-column list grid alignment */
 #list .inner { max-width: 1060px; }
-#listTop h2 { margin: 0 0 8px; font: 750 22px/1.15 var(--display); }
-#listTop .value { font-size: 17px; line-height: 1.4; text-wrap: wrap; }
-#listTop .seeking, #listTop .education, #listTop .links { margin-top: 12px; }
 #list .mods { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 #list .mod { grid-template-rows: auto auto 1fr auto; align-content: stretch; }
 #list .mod .mb { align-content: start; }
 @media (max-width: 960px) { #list .mods { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { #list .mods { grid-template-columns: 1fr; } }
 
-/* List colophon footer (board footer now lives in the fixed status bar) */
-.site-footer { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--line);
-  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) auto; gap: 20px 28px; align-items: start; }
-.ft-brand { display: grid; gap: 7px; }
-.ft-copy { margin: 0; font: 500 12px/1.55 var(--mono); color: var(--muted); }
-.ft-built { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--dim); max-width: 44ch; }
-.ft-nav { display: grid; gap: 6px; }
-.ft-label { font: 600 10.5px var(--mono); color: var(--dim); letter-spacing: .16em; text-transform: uppercase; margin-bottom: 2px; }
-.ft-links { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 500 12px/1.5 var(--mono); color: var(--muted); }
-.ft-links a, .ft-links button { background: none; border: 0; padding: 0; text-decoration: none; color: inherit; cursor: pointer; text-align: left; }
-.ft-links a:hover, .ft-links button:hover { color: var(--amber); }
-.ft-actions { display: grid; gap: 10px; justify-items: end; align-content: start; }
-@media (max-width: 760px) {
-  .site-footer { grid-template-columns: 1fr; gap: 18px; }
-  .ft-actions { justify-items: start; }
-}
-
+/* List colophon */
+.site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px;
+  margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font: 500 12px/1.5 var(--mono); }
+.site-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+.site-footer a:hover { color: var(--amber); }
 
 /* blurxy cursor family — CSS-only, 32 CSS px, intrinsic SVG rasterization at device DPR.
    Survey / acquire / open grip / closed grip. Acquire carries the logo mark (◥) in the same corner as survey. Every image has a dark keyline for contrast.
@@ -499,34 +440,39 @@ body.listmode #sheet { top: calc(44px + env(safe-area-inset-top, 0px)); }
 }
 /* end blurxy cursor family */
 
-/* Desktop Board keyboard-shortcut help popover */
-#vHelp { min-width: 28px; text-align: center; padding-inline: 8px; }
-#kbdHelp { position: fixed; z-index: 36; top: calc(52px + env(safe-area-inset-top, 0px)); right: max(14px, env(safe-area-inset-right, 0px));
+/* Board keyboard-shortcut help */
+#vHelp { text-align: center; padding-inline: 8px; }
+#kbdHelp { position: fixed; z-index: 36; top: calc(var(--bar-height) + 6px); right: max(14px, env(safe-area-inset-right, 0px));
   width: 296px; background: var(--panel); border: 1px solid var(--line); border-top: 2px solid var(--amber); border-radius: 2px;
   padding: 12px 14px 14px; box-shadow: 0 18px 48px -16px #000d; display: grid; gap: 10px;
-  max-height: calc(100dvh - 64px - env(safe-area-inset-top, 0px)); overflow-y: auto; }
+  max-height: calc(100dvh - var(--bar-height) - 18px); overflow-y: auto; }
+@media (max-width: 760px) {
+  #kbdHelp { top: auto; bottom: calc(62px + env(safe-area-inset-bottom, 0px)); width: min(296px, calc(100% - 24px)); }
+}
 .kh-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .kh-top strong { font: 600 11px/1.2 var(--mono); color: var(--amber); letter-spacing: .12em; text-transform: uppercase; }
-.kh-top .tbtn { min-width: 24px; min-height: 24px; padding: 2px 7px; font-size: 13px; line-height: 1.1; }
+.kh-top .tbtn { min-width: 44px; min-height: 44px; padding: 2px 7px; font-size: 13px; line-height: 1.1; }
 .kh-list { margin: 0; display: grid; gap: 7px; }
 .kh-list div { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12.5px; }
 .kh-list dt { display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto; }
 .kh-list dd { margin: 0; color: #bcc4cd; text-align: right; }
 .kh-list kbd { font: 500 10.5px/1.1 var(--mono); color: var(--ink); background: var(--raised); border: 1px solid var(--line); border-radius: 2px; padding: 3px 5px; }
-body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
-@media (max-width: 760px) { #vHelp, #kbdHelp { display: none !important; } }
 
 </style>
 
 <header class="bar">
   <span class="blurxy-wordmark">blurxy</span>
-  <span class="crumb" id="crumb">board / blurxy / all modules</span>
   <span class="spacer"></span>
-  <button class="tbtn" id="vFilter" aria-expanded="false" aria-controls="filterBar">Filter</button>
-  <button type="button" class="tbtn" id="vHelp" aria-haspopup="dialog" aria-expanded="false" aria-controls="kbdHelp" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
-  <button class="tbtn" id="vMotion" aria-pressed="true" title="Pause or resume the board's ambient motion">Motion</button>
-  <button class="tbtn" id="vBoard" aria-pressed="true">Board</button>
-  <button class="tbtn" id="vList" aria-pressed="false">List</button>
+  <button class="tbtn quiet" id="vMotion" aria-pressed="true" aria-label="Board motion" title="Pause or resume board motion" hidden>
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 10h4l2-5 4 10 2-5h4"/><path class="motion-off" d="M3 17 17 3"/></svg>
+  </button>
+  <button type="button" class="tbtn quiet" id="vHelp" aria-haspopup="dialog" aria-expanded="false" aria-controls="kbdHelp" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts" hidden>?</button>
+  <button class="tbtn" id="vFilter" aria-expanded="false" aria-controls="filterBar" hidden>Filter</button>
+  <div class="view-switch" id="viewSwitch" role="group" aria-label="Project view" hidden>
+    <button class="tbtn" id="vBoard" aria-pressed="true">Board</button>
+    <button class="tbtn" id="vList" aria-pressed="false">List</button>
+  </div>
+  <a class="tbtn resume-link" href="https://blurxy.net/resume">Résumé</a>
 </header>
 
 <div id="kbdHelp" role="dialog" aria-labelledby="kbdHelpTitle" hidden>
@@ -536,14 +482,13 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
     <div><dt><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></dt><dd>Pan the board or move focus between modules. Use ← and → to move between status filters.</dd></div>
     <div><dt><kbd>Enter</kbd></dt><dd>Open focused module</dd></div>
     <div><dt><kbd>Home</kbd></dt><dd>Reset view to Home</dd></div>
-    <div><dt><kbd>F</kbd></dt><dd>Fit all modules</dd></div>
     <div><dt><kbd>+</kbd><kbd>−</kbd></dt><dd>Zoom in / out</dd></div>
     <div><dt><kbd>Esc</kbd></dt><dd>Close sheet, help, or search</dd></div>
     <div><dt><kbd>?</kbd></dt><dd>Toggle shortcuts</dd></div>
   </dl>
 </div>
 
-<section class="fbar" id="filterBar" aria-label="Search and filter projects">
+<section class="fbar" id="filterBar" aria-label="Search and filter projects" hidden>
   <div class="f-search">
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7L14 14"/></svg>
     <input type="search" id="fQuery" placeholder="Search…" autocomplete="off" spellcheck="false" aria-label="Search projects">
@@ -565,60 +510,60 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
     <button type="button" class="fbtn" tabindex="-1" data-status="beta" aria-pressed="false">BETA</button>
     <button type="button" class="fbtn" tabindex="-1" data-status="archived" aria-pressed="false">ARCHIVED</button>
   </div>
-  <div class="f-meta">
-    <span class="f-count" id="fCount">14 / 14</span>
+  <div class="f-meta" id="fMeta" hidden>
+    <span class="f-count" id="fCount"></span>
     <button type="button" class="f-reset" id="fReset" hidden>Reset</button>
   </div>
 </section>
 
 <main class="portfolio">
-  <header class="portfolio-intro" id="portfolioIntro">
-    <div>
-      <h1>Rafiul Bari — Cybersecurity Portfolio</h1>
-      <p>I’m a cybersecurity student at CUNY City Tech building tools for open-source investigations, vulnerability tracking, and security detection.</p>
-      <noscript>
-        <p>I’m seeking security internships and full-time entry-level roles.</p>
-        <p>The interactive board needs JavaScript. Explore the featured pages below or find my projects on <a href="https://github.com/blurxy">GitHub</a>.</p>
-      </noscript>
-      <div class="portfolio-contact" role="group" aria-label="Contact">
-        <a href="mailto:rafiulbari70@gmail.com">rafiulbari70@gmail.com</a>
-        <button type="button" class="copy-email" hidden data-copy-email="rafiulbari70@gmail.com" aria-label="Copy email address rafiulbari70@gmail.com">Copy email</button>
-        <a href="https://linkedin.com/in/rafiul-bari" target="_blank" rel="noopener">LinkedIn ↗</a>
-        <a href="https://github.com/blurxy" target="_blank" rel="noopener">GitHub ↗</a>
-      </div>
-    </div>
-    <a class="portfolio-resume" href="https://blurxy.net/resume">Résumé</a>
-  </header>
-  <div class="portfolio-views">
-    <div class="corner" aria-hidden="true"></div>
-    <div class="ruler x" aria-hidden="true"><canvas id="rx"></canvas></div>
-    <div class="ruler y" aria-hidden="true"><canvas id="ry"></canvas></div>
-    <section id="stage" class="pending" aria-label="Project board. Drag to pan, scroll to zoom, or switch to List.">
-      <canvas id="grid" aria-hidden="true"></canvas>
-      <div class="xh v" id="xv" hidden></div><div class="xh h" id="xhz" hidden></div>
-      <div id="scanline" aria-hidden="true"></div>
-      <div id="depth"><div id="world"><svg id="traces" aria-hidden="true"></svg></div></div>
-      <div id="boardEmpty" hidden><span class="empty-tag">0 / 14 PROJECTS</span><strong>No matching projects</strong><p id="boardEmptyMsg">No projects match the active search or filter criteria.</p><div><button type="button" class="tbtn" id="boardReset">Reset filters</button></div></div>
-    </section>
-    <section id="list" hidden aria-label="All projects"><div class="inner" id="listInner"></div></section>
-    <div id="sheet" role="dialog" aria-labelledby="shTitle" tabindex="-1" inert></div>
-  </div>
+  <section id="stage" class="pending" aria-label="Project board. Drag to pan, scroll to zoom, or switch to List.">
+    <canvas id="grid" aria-hidden="true"></canvas>
+    <div class="xh v" id="xv" hidden></div><div class="xh h" id="xhz" hidden></div>
+    <div id="scanline" aria-hidden="true"></div>
+    <div id="depth"><div id="world"><svg id="traces" aria-hidden="true"></svg>
+      <section class="core" id="nameCard">
+        <div class="core-profile">
+          <div class="tag">Follow the evidence</div>
+          <h1>rafiul bari</h1>
+          <p class="role">Cybersecurity student at CUNY City Tech</p>
+          <p class="value">I test where security controls fail and build code-enforced limits.</p>
+          <p class="seeking">Graduating this December — seeking security internships and full-time entry-level roles.</p>
+          <p class="education">Coursework complete December 2026 · Commencement Spring 2027</p>
+        </div>
+        <div class="core-contact" role="group" aria-label="Contact">
+          <div>
+            <a href="mailto:rafiulbari70@gmail.com">rafiulbari70@gmail.com</a>
+            <button type="button" class="copy-email" hidden data-copy-email="rafiulbari70@gmail.com" aria-label="Copy email address rafiulbari70@gmail.com">Copy email</button>
+          </div>
+          <div>
+            <a href="https://linkedin.com/in/rafiul-bari" target="_blank" rel="noopener">LinkedIn ↗</a>
+            <a href="https://github.com/blurxy" target="_blank" rel="noopener">GitHub ↗</a>
+            <a href="/resume">Résumé ↗</a>
+          </div>
+        </div>
+      </section>
+    </div></div>
+    <div id="boardEmpty" hidden><strong>No matching projects</strong><p id="boardEmptyMsg"></p><div><button type="button" class="tbtn" id="boardReset">Reset filters</button></div></div>
+  </section>
+  <section id="list" hidden aria-label="All projects"><div class="inner" id="listInner"></div></section>
+  <div id="sheet" role="dialog" aria-labelledby="shTitle" tabindex="-1" inert></div>
+  <nav id="fallbackProjects" class="fallback-projects" aria-label="Featured projects">
+    <a class="tbtn" href="https://blurxy.net/toolkit/">Security Toolkit</a>
+    <a class="tbtn" href="https://blurxy.net/worldcup26/">World Cup archive</a>
+  </nav>
 </main>
 
-<footer class="hud" aria-label="Status bar and links">
-  <nav id="featured-links" class="featured-links" aria-label="Featured pages">
-    <a href="https://blurxy.net/toolkit/">Security Toolkit</a>
-    <a href="https://blurxy.net/worldcup26/">World Cup archive</a>
-  </nav>
-  <span id="hPos" aria-hidden="true">X     0 · Y     0</span><span id="hZoom" aria-hidden="true">ZOOM 100%</span><span id="hMods" aria-hidden="true"></span><span id="hClock" aria-hidden="true">LOCAL --:--:--</span><span class="hCopy">© 2026 Rafiul Bari · CUNY City Tech</span><a href="https://github.com/blurxy" target="_blank" rel="noopener">GitHub ↗</a><a href="https://linkedin.com/in/rafiul-bari" target="_blank" rel="noopener">LinkedIn ↗</a></footer>
-<div class="zoomer"><button class="tbtn" id="zOut" aria-label="Zoom out">−</button><button class="tbtn" id="zHome">Home</button><button class="tbtn" id="zFit">Fit</button><button class="tbtn" id="zIn" aria-label="Zoom in">+</button></div>
+<div class="zoomer" id="cameraControls" role="group" aria-label="Board camera" hidden><button class="tbtn" id="zOut" aria-label="Zoom out">−</button><button class="tbtn" id="zHome">Home</button><button class="tbtn" id="zIn" aria-label="Zoom in">+</button></div>
 
 <div class="sr" id="live" aria-live="polite"></div>
 <noscript><style>
   body { overflow: auto; }
-  .portfolio { position: static; display: block; padding-top: calc(44px + env(safe-area-inset-top, 0px)); }
-  .fbar, .portfolio-views, .hud > :not(.featured-links), .zoomer, .tbtn { display: none; }
-  .hud { position: static; max-width: none; padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); }
+  .portfolio { position: static; max-width: 48rem; margin-inline: auto; padding: calc(var(--bar-height) + 16px) 16px 24px; }
+  #stage, #depth, #world, #world .core { position: static; overflow: visible; touch-action: auto; width: auto; opacity: 1; }
+  #stage.pending #world { opacity: 1; }
+  #grid, #scanline, #traces, #sheet { display: none; }
+  .fallback-projects { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 </style></noscript>
 
 <script>
@@ -960,16 +905,10 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
   const world = $('world'), stage = $('stage');
 
   // ---------- build board ----------
-  const core = document.createElement('section');
-  core.className = 'core'; core.style.left = CORE.x + 'px'; core.style.top = CORE.y + 'px';
-  core.innerHTML = `<div class="tag">FOLLOW THE EVIDENCE</div>
-    <h2>rafiul bari</h2>
-    <p class="role">Cybersecurity student at CUNY City Tech</p>
-    <p class="value">I test where security controls fail and build code-enforced limits.</p>
-    <p class="seeking">Graduating this December — seeking security <br>internships and full-time entry-level roles.</p>
-    <p class="education">CUNY New York City College of Technology · Cybersecurity<br>Coursework complete December 2026<br>Commencement Spring 2027</p>
-    <div class="foot"><a href="#projects" class="browse" draggable="false">Explore all ${MODS.length} projects ↓</a></div>`;
-  world.appendChild(core);
+  const core = $('nameCard');
+  core.style.left = CORE.x + 'px'; core.style.top = CORE.y + 'px';
+  $('fallbackProjects').remove();
+  $('viewSwitch').hidden = $('vFilter').hidden = false;
 
   for (const [key, [label, x, y]] of Object.entries(ZONES)) {
     const z = document.createElement('div'); z.className = 'zone'; z.dataset.zone = key; z.textContent = label; z.style.left = x + 'px'; z.style.top = y + 'px'; world.appendChild(z);
@@ -1077,13 +1016,13 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
   const EXPERIENCE = [
   {
     "role": "Operations & Systems Associate",
-    "org": "Plant Powered Metro New York",
+    "org": "Share the Health",
     "dates": "Jul 2025 – Present",
     "promotion": "Promoted from Operations Assistant, July 2026.",
     "bullets": [
       "Administer Slack, Asana and Google Workspace. Audited 17 core staff's accounts; caught a migration that would deactivate an active account (62 open tasks). Audited ~7,000 files; drafted 2FA/access-review policy.",
-      "Built intake with approvals and audit trail; resolved 69/74 requests. Rollout paused.",
-      "Built volunteer portal with expiring per-record tokens; 53 links remain unsent.",
+      "Built intake with approvals and audit trail; resolved 69/74 requests.",
+      "Built volunteer portal with expiring per-record tokens.",
       "Migrated 555 records into Airtable (20% had email); escalated ambiguous matches, preserved rollback tables. Maintain 54 live automations."
     ]
   },
@@ -1291,7 +1230,7 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
         <text x="158" y="27" fill="#78838f" font-size="7.8">search 2,141 tools · domain / ip / email…</text>
         <text x="538" y="27" text-anchor="end" fill="#39d98a" font-size="8">1,813 LIVE CHECKED</text>
         <g transform="translate(22,46)">
-          <text x="0" y="9" fill="#8893a1" font-size="7.8" letter-spacing=".08em">MERGED DIRECTORY · 1,103 OSINT FW + 1,153 OSINT4ALL (−115 OVERLAP)</text>
+          <text x="0" y="9" fill="#8893a1" font-size="7.8" letter-spacing=".08em">MERGED · 1,103 OSINT FW + 1,153 OSINT4ALL − 115 OVERLAP</text>
           <rect x="0" y="16" width="332" height="20" rx="2" fill="#12171f" stroke="#26303b"/>
           <text x="8" y="29" fill="#e9edf1" font-size="8.2">Certificate Transparency · crt.sh</text>
           <text x="324" y="29" text-anchor="end" fill="#39d98a" font-size="7.5">PASSIVE</text>
@@ -1452,6 +1391,7 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
     const coreBox = { x: CORE.x, y: CORE.y, w: core.offsetWidth, h: core.offsetHeight };
     const resumeTop = coreBox.h + 12;
     const resumeBottom = resumeTop + resume.offsetHeight + 16;
+    const toolkitTop = resumeBottom + 36;
     const coreWidth = Math.max(coreBox.w, resume.offsetWidth);
     const journalHeight = journal.offsetHeight;
     const cards = Object.fromEntries(MODS.map(({key}) => {
@@ -1462,16 +1402,14 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
     const rows = [0];
     rows[1] = rows[0] + Math.max(h.ids, h.aur) + 40;
     rows[2] = rows[1] + Math.max(h.haunted, h.trading) + 40;
-    rows[3] = rows[2] + Math.max(journalHeight, h.jetson) + 100;
-    rows[4] = rows[3] + h.toolkit + 40;
-    rows[5] = rows[4] + Math.max(h.beacon, h.pyexec) + 40;
-    rows[6] = rows[4];
-    rows[7] = rows[6] + Math.max(h.coursewake, h.chladni) + 40;
-    const yByKey = {ids: rows[0], aur: rows[0], haunted: rows[1], trading: rows[1], jetson: rows[2], toolkit: rows[3], beacon: rows[4], pyexec: rows[4], spore: rows[5], coursewake: rows[6], chladni: rows[6], cactus: rows[7], worldcup: rows[7]};
+    rows[3] = Math.max(rows[2] + Math.max(journalHeight, h.jetson) + 100, toolkitTop + h.toolkit + 40);
+    rows[4] = rows[3] + Math.max(h.beacon, h.pyexec) + 40;
+    rows[5] = rows[3] + Math.max(h.coursewake, h.chladni) + 40;
+    const yByKey = {ids: rows[0], aur: rows[0], haunted: rows[1], trading: rows[1], jetson: rows[2], toolkit: toolkitTop, beacon: rows[3], pyexec: rows[3], spore: rows[4], coursewake: rows[3], chladni: rows[3], cactus: rows[5], worldcup: rows[5]};
     MODS.forEach(m => { m.y = yByKey[m.key]; modEls[m.key].style.top = m.y + 'px'; modEls[m.key].style.left = m.x + 'px'; });
     resume.style.left = '0px'; resume.style.top = resumeTop + 'px';
     journal.style.left = '560px'; journal.style.top = rows[2] + 'px';
-    ZONES.systems[2] = rows[3] - 42; ZONES.builds[2] = rows[6] - 42;
+    ZONES.systems[2] = toolkitTop - 30; ZONES.builds[2] = rows[3] - 42;
     world.querySelectorAll('.zone').forEach(el => { el.style.top = ZONES[el.dataset.zone][2] + 'px'; });
     motion.setBounds(rect);
     drawTraces(coreBox, cards);
@@ -1493,7 +1431,6 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
     b.dataset.key = m.key; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-controls', 'sheet'); b.setAttribute('aria-expanded', 'false'); b.innerHTML = modHTML(m);
     world.appendChild(b); modEls[m.key] = b;
   }
-  $('hMods').textContent = `${MODS.length} MODULES`;
 
   // traces from core to each module: orthogonal, with a port on each end
   function drawTraces(cr, cards) {
@@ -1530,21 +1467,11 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
 
   // ---------- camera ----------
   const cam = { x: 0, y: 0, s: 1 };
-  const clampS = (s, minimum = 0.25) => Math.min(2.2, Math.max(minimum, s));
-  let ptr = null, redraw = 0, dirty = false;   // dirty: the visitor has moved the camera or opened something
+  const clampS = s => Math.min(2.2, Math.max(0.25, s));
+  let redraw = 0, dirty = false;   // dirty: the visitor has moved the camera or opened something
   function apply() {
     world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`; world.style.setProperty('--s', cam.s);
-    $('hZoom').textContent = `ZOOM ${Math.round(cam.s * 100)}%`; readout();
-    if (!redraw) redraw = requestAnimationFrame(() => { redraw = 0; if (!document.body.classList.contains('listmode')) { drawGrid(); drawRulers(); } });
-  }
-  function readout() {
-    if (!ptr) return; const wx = Math.round((ptr.x - cam.x) / cam.s), wy = Math.round((ptr.y - cam.y) / cam.s);
-    $('hPos').textContent = `X ${String(wx).padStart(5, ' ')} · Y ${String(wy).padStart(5, ' ')}`;
-  }
-  function bbox() {
-    let minx = Infinity, miny = Infinity, maxx = -Infinity, maxy = -Infinity;
-    for (const el of world.children) { if (el.id === 'traces' || el.classList.contains('trace-fx')) continue; const x = el.offsetLeft, y = el.offsetTop; minx = Math.min(minx, x); miny = Math.min(miny, y); maxx = Math.max(maxx, x + el.offsetWidth); maxy = Math.max(maxy, y + el.offsetHeight); }
-    return { minx, miny, maxx, maxy };
+    if (!redraw) redraw = requestAnimationFrame(() => { redraw = 0; if (!stage.hidden) drawGrid(); });
   }
   function fitNodes(els, maxScale = 1.0) {
     if (!els.length) return;
@@ -1554,49 +1481,32 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
       minx = Math.min(minx, el.offsetLeft); miny = Math.min(miny, el.offsetTop);
       maxx = Math.max(maxx, el.offsetLeft + el.offsetWidth); maxy = Math.max(maxy, el.offsetTop + el.offsetHeight);
     }
-    const narrowStage = window.innerWidth <= 760;
-    const pad = narrowStage ? 20 : 56, bottomPad = narrowStage ? 114 : 34;
+    const pad = r.width <= 760 ? 16 : 32;
+    const bottomPad = 60;
+    const drawer = $('filterBar');
+    const top = drawer.hidden ? 0 : Math.max(0, drawer.getBoundingClientRect().bottom - r.top);
     const sheetW = $('sheet').classList.contains('open') ? Math.min(440, r.width) : 0;
-    const availW = Math.max(200, r.width - sheetW - pad * 2), availH = Math.max(180, r.height - pad * 2 - bottomPad);
+    const availW = Math.max(200, r.width - sheetW - pad * 2), availH = Math.max(180, r.height - top - pad * 2 - bottomPad);
     const s = clampS(Math.min(maxScale, availW / Math.max(1, maxx - minx), availH / Math.max(1, maxy - miny)));
-    cam.s = s; cam.x = (r.width - sheetW - (maxx - minx) * s) / 2 - minx * s; cam.y = (r.height - bottomPad - (maxy - miny) * s) / 2 - miny * s; apply();
+    cam.s = s; cam.x = (r.width - sheetW - (maxx - minx) * s) / 2 - minx * s; cam.y = (r.height + top - bottomPad - (maxy - miny) * s) / 2 - miny * s; apply();
   }
-  function fit() {
-    const r = stage.getBoundingClientRect(), { minx, miny, maxx, maxy } = bbox();
-    const chromeTop = Math.min(document.querySelector('.hud').getBoundingClientRect().top, document.querySelector('.zoomer').getBoundingClientRect().top);
-    const height = Math.max(1, Math.min(r.bottom, chromeTop) - r.top);
-    const horizontalPad = window.innerWidth <= 760 ? 16 : 40;
-    const widthScale = Math.max(1, r.width - 2 * horizontalPad) / (maxx - minx);
-    const heightScale = Math.max(1, height - 32) / (maxy - miny);
-    cam.s = Math.min(2.2, widthScale, heightScale);
-    cam.x = (r.width - (maxx - minx) * cam.s) / 2 - minx * cam.s;
-    cam.y = (height - (maxy - miny) * cam.s) / 2 - miny * cam.s;
-    apply();
-  }
-  // Home keeps the entire core, contact row, and full E-01 Experience card readable beside the top security cards.
-  // On narrow viewports (e.g. 390px phones), frame the core + E-01 at legible scale above the HUD and zoom controls.
+  // Frame the name card and the top security work without centering the board in a tall viewport.
   function home(layout) {
     const r = layout?.rect ?? stage.getBoundingClientRect();
     const resumeBottom = layout?.resumeBottom ?? (resume.offsetTop + resume.offsetHeight + 16);
-    if (r.width < 680) {
-      const padX = 14, padY = 16, bottomPad = 116;
-      const coreW = layout?.coreWidth ?? Math.max(core.offsetWidth, resume.offsetWidth);
-      const s = clampS(Math.min(0.95, (r.width - padX * 2) / coreW, Math.max(0.64, (r.height - padY - bottomPad) / resumeBottom)));
-      cam.s = s;
-      cam.x = (r.width - coreW * s) / 2;
-      cam.y = padY;
-      apply();
-      return;
-    }
-    const height = layout?.homeHeight ?? Math.max(resumeBottom, modEls.haunted.offsetTop + modEls.haunted.offsetHeight, modEls.trading.offsetTop + modEls.trading.offsetHeight);
-    const width = 1160, top = -42, padX = 48, padY = 34;
-    cam.s = clampS(Math.min(1, (r.width - padX * 2) / width, (r.height - padY * 2 - 36) / (height - top)));
+    const coreWidth = layout?.coreWidth ?? core.offsetWidth;
+    const pad = r.width <= 760 ? 14 : 24;
+    const width = r.width <= 760 ? coreWidth : r.width < 1060 ? 840 : 1160;
+    const height = r.width <= 760 ? resumeBottom : layout?.homeHeight ??
+      Math.max(resumeBottom, modEls.haunted.offsetTop + modEls.haunted.offsetHeight, modEls.trading.offsetTop + modEls.trading.offsetHeight);
+    const top = r.width <= 760 ? 0 : ZONES.security[2];
+    cam.s = clampS(Math.min(1.15, (r.width - pad * 2) / width, (r.height - 78 - pad) / (height - top)));
     cam.x = (r.width - width * cam.s) / 2;
-    cam.y = (r.height - 36 - (height - top) * cam.s) / 2 - top * cam.s;
+    cam.y = pad - top * cam.s;
     apply();
   }
   function zoomAt(f, px, py) {
-    const s = clampS(cam.s * f, Math.min(0.25, cam.s)), k = s / cam.s; cam.x = px - (px - cam.x) * k; cam.y = py - (py - cam.y) * k; cam.s = s; apply();
+    const s = clampS(cam.s * f), k = s / cam.s; cam.x = px - (px - cam.x) * k; cam.y = py - (py - cam.y) * k; cam.s = s; apply();
   }
   function focusOn(el) {
     const r = stage.getBoundingClientRect(); const s = Math.max(cam.s, window.innerWidth <= 760 ? 0.72 : 0.9); const sheetW = $('sheet').classList.contains('open') ? Math.min(440, r.width) : 0;
@@ -1606,19 +1516,17 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
     if (!el) return;
     const r = stage.getBoundingClientRect(), m = window.innerWidth <= 760 ? 20 : 40;
     const right = r.right - ($('sheet').classList.contains('open') ? Math.min(440, r.width) : 0);
-    const bottom = r.bottom - (window.innerWidth <= 760 ? 114 : 44);
-    let target = el, b = target.getBoundingClientRect();
-    if (b.height > bottom - r.top - 2 * m || b.width > right - r.left - 2 * m) { target = el; b = target.getBoundingClientRect(); }
+    const bottom = document.querySelector('.zoomer').getBoundingClientRect().top;
+    const b = el.getBoundingClientRect();
     let dx = 0, dy = 0;
     if (b.left < r.left + m) dx = r.left + m - b.left; else if (b.right > right - m) dx = Math.max(right - m - b.right, r.left + m - b.left);
     if (b.top < r.top + m) dy = r.top + m - b.top; else if (b.bottom > bottom - m) dy = Math.max(bottom - m - b.bottom, r.top + m - b.top);
     if (dx || dy) { cam.x += dx; cam.y += dy; dirty = true; apply(); }
   }
 
-  // ---------- grid + rulers ----------
+  // ---------- grid ----------
   const dpr = () => Math.min(2, window.devicePixelRatio || 1);
   function sizeCanvas(c, w, h) { const d = dpr(); if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.width = w + 'px'; c.style.height = h + 'px'; } const g = c.getContext('2d'); if (!g) return null; g.setTransform(d, 0, 0, d, 0, 0); return g; }
-  function step() { const raw = 100 / cam.s; const p = Math.pow(10, Math.floor(Math.log10(raw))); const n = raw / p; return (n < 2 ? 1 : n < 5 ? 2 : 5) * p; }
   function drawGrid() {
     const c = $('grid'), r = stage.getBoundingClientRect(), g = sizeCanvas(c, r.width, r.height); if (!g) return; g.clearRect(0, 0, r.width, r.height);
     const css = getComputedStyle(document.documentElement); const minor = 20 * cam.s, major = 100 * cam.s;
@@ -1629,20 +1537,6 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
     // origin cross
     g.strokeStyle = 'rgba(242,183,5,.35)'; g.beginPath(); g.moveTo(cam.x - 8, cam.y + .5); g.lineTo(cam.x + 8, cam.y + .5); g.moveTo(cam.x + .5, cam.y - 8); g.lineTo(cam.x + .5, cam.y + 8); g.stroke();
   }
-  function drawRulers() {
-    const r = stage.getBoundingClientRect(), css = getComputedStyle(document.documentElement), mut = css.getPropertyValue('--dim'), font = '10px ' + css.getPropertyValue('--mono');
-    const sp = step();
-    const gx = sizeCanvas($('rx'), r.width, 22); if (!gx) return; gx.clearRect(0, 0, r.width, 22); gx.fillStyle = mut; gx.strokeStyle = mut; gx.font = font;
-    let v0 = Math.floor((-cam.x / cam.s) / sp) * sp;
-    for (let v = v0; (v * cam.s + cam.x) < r.width; v += sp) { const x = Math.round(v * cam.s + cam.x) + .5; gx.beginPath(); gx.moveTo(x, 12); gx.lineTo(x, 22); gx.stroke(); gx.fillText(String(Math.round(v)), x + 3, 10);
-      for (let t = 1; t < 5; t++) { const tx = Math.round((v + sp * t / 5) * cam.s + cam.x) + .5; gx.beginPath(); gx.moveTo(tx, 18); gx.lineTo(tx, 22); gx.stroke(); } }
-    const gy = sizeCanvas($('ry'), 22, r.height); if (!gy) return; gy.clearRect(0, 0, 22, r.height); gy.fillStyle = mut; gy.strokeStyle = mut; gy.font = font;
-    v0 = Math.floor((-cam.y / cam.s) / sp) * sp;
-    for (let v = v0; (v * cam.s + cam.y) < r.height; v += sp) { const y = Math.round(v * cam.s + cam.y) + .5; gy.beginPath(); gy.moveTo(12, y); gy.lineTo(22, y); gy.stroke();
-      gy.save(); gy.translate(10, y - 3); gy.rotate(-Math.PI / 2); gy.fillText(String(Math.round(v)), 0, 0); gy.restore();
-      for (let t = 1; t < 5; t++) { const ty = Math.round((v + sp * t / 5) * cam.s + cam.y) + .5; gy.beginPath(); gy.moveTo(18, ty); gy.lineTo(22, ty); gy.stroke(); } }
-  }
-
   // ---------- input ----------
   // Pointer capture starts only once the pointer has moved past 6px: capturing on pointerdown would retarget every click to
   // the stage, so a mouse click on a module or link would do nothing. Keyboard clicks (detail 0) always count.
@@ -1678,7 +1572,7 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
         const r = stage.getBoundingClientRect();
         const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
         const midX = (pts[0].x + pts[1].x) / 2 - r.left, midY = (pts[0].y + pts[1].y) / 2 - r.top;
-        const s = clampS(pinch.s * (dist / pinch.dist), Math.min(0.25, pinch.s));
+        const s = clampS(pinch.s * (dist / pinch.dist));
         const wx = (pinch.midX - pinch.cx) / pinch.s, wy = (pinch.midY - pinch.cy) / pinch.s;
         cam.s = s; cam.x = midX - wx * s; cam.y = midY - wy * s; apply();
         return;
@@ -1691,8 +1585,8 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
       return;
     }
     if (!e.isPrimary) return;
-    const r = motion.rect(); ptr = { x: e.clientX - r.left, y: e.clientY - r.top };
-    $('xv').hidden = $('xhz').hidden = motion.reduced(); $('xv').style.transform = `translateX(${ptr.x}px)`; $('xhz').style.transform = `translateY(${ptr.y}px)`; readout();
+    const r = motion.rect(); const ptr = { x: e.clientX - r.left, y: e.clientY - r.top };
+    $('xv').hidden = $('xhz').hidden = motion.reduced(); $('xv').style.transform = `translateX(${ptr.x}px)`; $('xhz').style.transform = `translateY(${ptr.y}px)`;
     if (drag && e.pointerType === 'mouse' && !(e.buttons & 1)) { end(); return; }   // released outside the page: stop following the cursor
     if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved = Math.max(moved, Math.abs(dx) + Math.abs(dy));
     if (moved <= 6) return;
@@ -1715,14 +1609,15 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
     touches.clear(); pinch = null; drag = null; stage.classList.remove('drag');
   };
   window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end); window.addEventListener('blur', () => end());
-  stage.addEventListener('pointerleave', () => { ptr = null; $('xv').hidden = $('xhz').hidden = true; });
+  stage.addEventListener('pointerleave', () => { $('xv').hidden = $('xhz').hidden = true; });
   stage.addEventListener('wheel', e => { e.preventDefault(); dirty = true; const r = stage.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
-  stage.addEventListener('click', e => { if (moved > 6 && e.detail !== 0) { moved = 0; return; } const b = e.target.closest('.mod, .journal'); if (b) open(b.dataset.key, false, b); });
+  stage.addEventListener('click', e => { if (moved > 6 && e.detail !== 0) { moved = 0; e.preventDefault(); return; } const b = e.target.closest('.mod, .journal'); if (b) open(b.dataset.key, false, b); });
   // Tab to a module that is off screen: pan it into view (no zoom change) instead of letting the stage scroll.
   stage.addEventListener('focusin', e => {
     if (drag || !e.target.matches(':focus-visible')) return;   // a mouse or touch press is about to click it: don't move it away
     const el = e.target.closest('.mod, .core, .journal'); if (!el) return;
-    ensureInView(el);
+    const card = el.getBoundingClientRect(), viewport = stage.getBoundingClientRect();
+    ensureInView(card.width + 80 > viewport.width || card.height + 140 > viewport.height ? e.target : el);
   });
   const arrowDirections = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
   function moveBoardFocus(currentCard, [dx, dy]) {
@@ -1749,9 +1644,9 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
   $('zIn').onclick = () => { dirty = true; const r = stage.getBoundingClientRect(); zoomAt(1.25, r.width / 2, r.height / 2); };
   $('zOut').onclick = () => { dirty = true; const r = stage.getBoundingClientRect(); zoomAt(0.8, r.width / 2, r.height / 2); };
   $('zHome').onclick = () => { dirty = true; close(); home(); };
-  $('zFit').onclick = () => { dirty = true; close(); fit(); };
   function setHelp(on, { restoreFocus = false } = {}) {
-    const show = Boolean(on) && window.innerWidth > 760 && $('list').hidden;
+    const show = Boolean(on) && $('list').hidden;
+    if (show && !$('filterBar').hidden) setFilterDrawer(false);
     $('kbdHelp').hidden = !show;
     $('vHelp').setAttribute('aria-expanded', String(show));
     $('vHelp').setAttribute('aria-pressed', String(show));
@@ -1787,7 +1682,7 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
     $('live').textContent = ok ? 'Email copied: ' + email : 'Could not copy automatically. Email address is ' + email;
     btn._copyTimer = setTimeout(() => { btn.textContent = 'Copy email'; btn.classList.remove('copied'); }, 2000);
   }
-  document.querySelector('.portfolio-contact .copy-email').hidden = false;
+  core.querySelector('.copy-email').hidden = false;
   document.addEventListener('click', e => {
     const btn = e.target.closest('[data-copy-email]');
     if (!btn) return;
@@ -1797,33 +1692,29 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
 
   window.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || !(e.target instanceof Element)) return;   // leave browser zoom and shortcuts alone
-    if (e.target.closest('input,textarea,select')) {
-      if (e.key === 'Escape') {
-        if ($('fQuery') === e.target && $('fQuery').value) { $('fQuery').value = ''; filter.q = ''; applyFilter({ panBoard: true }); }
-        else e.target.blur();
-      }
-      return;
+    if (e.key === 'Escape' && !$('filterBar').hidden) {
+      e.preventDefault(); setFilterDrawer(false); $('vFilter').focus(); return;
     }
+    if (e.target.closest('input,textarea,select')) return;
     if (e.key === '/' && !document.body.classList.contains('sheetopen')) {
       e.preventDefault();
       if (!$('kbdHelp').hidden) setHelp(false);
-      if (window.innerWidth <= 760) setFilterDrawer(true);
+      setFilterDrawer(true);
       $('fQuery').focus(); $('fQuery').select(); return;
     }
     if (e.key === 'Escape') {
       if (!$('kbdHelp').hidden) { setHelp(false, { restoreFocus: true }); return; }
       if (current) { close(); return; }
-      if (document.body.classList.contains('filteropen')) { setFilterDrawer(false); $('vFilter').focus(); return; }
       return;
     }
     if (document.body.classList.contains('sheetopen') || e.target.closest('#sheet, #list') || !$('list').hidden) return;
-    if (e.key === '?' && window.innerWidth > 760) {
+    if (e.key === '?') {
       e.preventDefault();
       setHelp($('kbdHelp').hidden, { restoreFocus: !$('kbdHelp').hidden });
       return;
     }
     if (Object.hasOwn(arrowDirections, e.key)) {
-      if (e.target.closest('.bar, .fbar, .zoomer, .hud, #kbdHelp')) return;
+      if (e.target.closest('.bar, .fbar, .zoomer, #kbdHelp')) return;
       e.preventDefault();
       const direction = arrowDirections[e.key];
       const card = e.target.closest('#world .mod:not(.dimmed), #world .journal, #world .core');
@@ -1836,18 +1727,10 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
       }
       return;
     }
-    if (e.key === 'Home') { e.preventDefault(); dirty = true; home(); }
-    if (e.key === 'f' || e.key === 'F') { e.preventDefault(); $('zFit').click(); }
+    if (e.key === 'Home') { e.preventDefault(); $('zHome').click(); }
     if (e.key === '+' || e.key === '=') { dirty = true; $('zIn').click(); }
     if (e.key === '-') { dirty = true; $('zOut').click(); }
   });
-  document.addEventListener('click', e => {
-    if (!e.target.closest('.browse')) return;
-    e.preventDefault(); setView('list');
-    const first = $('list').querySelector('.mod') || $('list').querySelector('.zone');
-    first?.focus({preventScroll:true}); first?.scrollIntoView({block:'start', behavior: motion.reduced() ? 'auto' : 'smooth'});
-  });
-
   // ---------- spec sheet ----------
   function sheetActionsHTML() {
     const backItem = sheetBack ? item(sheetBack.key) : null;
@@ -1906,18 +1789,22 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
   function syncAccessibility() {
     const list = !$('list').hidden, modal = !!current && window.innerWidth <= 760;
     stage.inert = list || modal; $('list').inert = modal;
-    $('portfolioIntro').inert = modal;
     document.querySelector('.bar').inert = modal;
     $('filterBar').inert = modal;
-    document.querySelector('.hud').inert = list || modal;
-    document.querySelector('.zoomer').inert = list || modal;
+    $('cameraControls').inert = list || modal;
+    $('cameraControls').hidden = list || modal;
+    $('vMotion').hidden = list;
+    const help = $('vHelp');
+    if (window.innerWidth <= 760 && help.parentElement !== $('cameraControls')) $('cameraControls').appendChild(help);
+    else if (window.innerWidth > 760 && help.parentElement !== $('vFilter').parentElement) $('vFilter').before(help);
+    help.hidden = list || modal;
     if (modal) $('sheet').setAttribute('aria-modal', 'true'); else $('sheet').removeAttribute('aria-modal');
     document.querySelectorAll('.mod, .journal').forEach(el => el.setAttribute('aria-expanded', String(el.dataset.key === current)));
   }
   function open(key, fromPop, triggerEl, opts = {}) {
     const m = item(key); if (!m) return;
     if (!$('kbdHelp').hidden) setHelp(false);
-    if (window.innerWidth <= 760 && document.body.classList.contains('filteropen')) setFilterDrawer(false);
+    if (!$('filterBar').hidden) setFilterDrawer(false);
     const unchanged = current === key, switching = current !== null && !unchanged; current = key; dirty = true;
     sheetBack = opts.fromSheet || null;
     if (triggerEl && triggerEl instanceof Element && !triggerEl.closest('#sheet')) opener = triggerEl;
@@ -1931,7 +1818,6 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
     sh.classList.add('open'); document.body.classList.add('sheetopen'); motion.sync(); syncAccessibility();
     [...Object.values(modEls), journal, resume].forEach(el => el.classList.toggle('sel', el.dataset.key === key));
     motion.highlight(key);
-    $('crumb').textContent = `board / blurxy / ${m.id.toLowerCase()} ${m.name}`;
     $('shClose').onclick = close;
     const backBtn = $('shBack');
     if (backBtn && sheetBack) {
@@ -1953,7 +1839,6 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
     motion.sync(); syncAccessibility();
     setTimeout(() => { if (!current) sh.replaceChildren(); }, motion.reduced() ? 0 : 360);
     [...Object.values(modEls), journal, resume].forEach(el => el.classList.remove('sel')); motion.highlight(null);
-    $('crumb').textContent = 'board / blurxy / all modules';
     $('live').textContent = `${closing ? closing.name : 'Detail sheet'} closed`;
     const shown = el => el && el.isConnected && el.getClientRects().length && !el.closest('[inert],[hidden],.dimmed');
     const openerCard = opener?.dataset.key ? sheetTrigger(opener.dataset.key) : null;
@@ -2028,7 +1913,8 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
     return q.split(/\s+/).every(tok => hay.includes(tok));
   }
   function setFilterDrawer(on) {
-    document.body.classList.toggle('filteropen', on);
+    $('filterBar').hidden = !on;
+    if (on && !$('kbdHelp').hidden) setHelp(false);
     $('vFilter').setAttribute('aria-expanded', String(on));
   }
   function syncBoardFilterClasses() {
@@ -2052,13 +1938,13 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
     const active = isFiltered();
     const matched = MODS.filter(matches);
     const matchedKeys = syncBoardFilterClasses();
-    $('fCount').textContent = `${matched.length} / ${MODS.length}`;
+    $('fMeta').hidden = !active;
+    $('fCount').textContent = active ? `${matched.length} / ${MODS.length}` : '';
     $('fReset').hidden = !active;
     $('fClear').hidden = !filter.q;
     $('fKey').hidden = Boolean(filter.q);
-    $('hMods').textContent = active ? `${matched.length} / ${MODS.length} MODULES` : `${MODS.length} MODULES`;
     $('vFilter').classList.toggle('is-active', active);
-    $('vFilter').setAttribute('aria-label', active ? 'Filter, ' + matched.length + ' of ' + MODS.length + ' projects' : 'Filter');
+    $('vFilter').setAttribute('aria-label', active ? 'Filter active, ' + matched.length + ' of ' + MODS.length + ' projects' : 'Filter');
     $('fStatuses').querySelectorAll('.fbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.status === filter.status)));
     $('fZone').value = filter.zone;
     if (syncUrl) syncURLFromFilter();
@@ -2072,7 +1958,7 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
         home();
       }
     }
-    if (announce) $('live').textContent = active ? `Showing ${matched.length} of ${MODS.length} projects` : `Showing all ${MODS.length} projects`;
+    if (announce) $('live').textContent = active ? `Showing ${matched.length} of ${MODS.length} projects` : 'Filters cleared';
     return matchedKeys;
   }
   function resetFilters({ panBoard = true, restoreFocus = false } = {}) {
@@ -2080,7 +1966,7 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
     $('fQuery').value = '';
     applyFilter({ panBoard });
     if (restoreFocus) {
-      const target = (window.innerWidth <= 760 && !document.body.classList.contains('filteropen')) ? $('vFilter') : $('fQuery');
+      const target = $('filterBar').hidden ? $('vFilter') : $('fQuery');
       target?.focus({ preventScroll: true });
     }
   }
@@ -2113,28 +1999,24 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
   });
   $('fReset').addEventListener('click', () => resetFilters({ panBoard: true, restoreFocus: true }));
   $('boardReset').addEventListener('click', () => resetFilters({ panBoard: true, restoreFocus: true }));
-  $('vFilter').addEventListener('click', () => setFilterDrawer(!document.body.classList.contains('filteropen')));
+  $('vFilter').addEventListener('click', () => {
+    setFilterDrawer($('filterBar').hidden);
+    if (!$('filterBar').hidden) $('fQuery').focus();
+  });
+  document.addEventListener('pointerdown', e => {
+    if (!$('filterBar').hidden && !e.target.closest('#filterBar, #vFilter')) setFilterDrawer(false);
+  });
 
   // ---------- list view ----------
   function buildList() {
     const content = document.createDocumentFragment();
-    const featuredLinks = $('featured-links').cloneNode(true);
-    featuredLinks.removeAttribute('id');
-    content.appendChild(featuredLinks);
-    const heroClone = core.cloneNode(true);
-    heroClone.id = 'listTop';
-    heroClone.querySelector('.tag').remove();
-    heroClone.querySelector('.role').remove();
-    heroClone.querySelector('h2').textContent = 'About & contact';
-    content.appendChild(heroClone);
-    const experienceCard = resume.cloneNode(true); experienceCard.removeAttribute('id'); experienceCard.onclick = () => open('resume', false, experienceCard); content.appendChild(experienceCard);
     const active = isFiltered();
     let totalShown = 0;
     for (const z of ['security', 'systems', 'builds']) {
       const items = MODS.filter(x => x.zone === z && matches(x));
       if (!items.length) continue;
       totalShown += items.length;
-      const h = document.createElement('div'); h.className = 'zone'; h.id = 'zone-' + z; h.textContent = ZONES[z][0]; content.appendChild(h);
+      const h = document.createElement('div'); h.className = 'zone'; h.textContent = ZONES[z][0]; content.appendChild(h);
       const grid = document.createElement('div'); grid.className = 'mods';
       for (const m of items) {
         const b = document.createElement('button');
@@ -2147,62 +2029,42 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
     }
     if (active && totalShown === 0) {
       const empty = document.createElement('div'); empty.className = 'list-empty';
-      empty.innerHTML = `<span class="empty-tag">0 / ${MODS.length} PROJECTS</span><strong>No matching projects</strong><p>${esc(emptyFilterMessage())}</p><button type="button" class="tbtn" id="listResetBtn">Reset filters</button>`;
+      empty.innerHTML = `<strong>No matching projects</strong><p>${esc(emptyFilterMessage())}</p><button type="button" class="tbtn" id="listResetBtn">Reset filters</button>`;
       empty.querySelector('#listResetBtn').onclick = () => resetFilters({ panBoard: false, restoreFocus: true });
       content.appendChild(empty);
     }
-    const collection = document.createElement('div'); collection.className = 'journal-collection'; collection.id = 'zone-journal';
+    const experienceCard = resume.cloneNode(true);
+    experienceCard.removeAttribute('id');
+    experienceCard.onclick = () => open('resume', false, experienceCard);
+    content.appendChild(experienceCard);
+
+    const collection = document.createElement('div'); collection.className = 'journal-collection';
     const h = document.createElement('div'); h.className = 'zone'; h.textContent = 'From the journal'; collection.appendChild(h);
     const j = journal.cloneNode(true); j.removeAttribute('id'); j.onclick = () => open('journal', false, j); collection.appendChild(j); content.appendChild(collection);
 
     const footer = document.createElement('footer'); footer.className = 'site-footer'; footer.setAttribute('aria-label', 'Site footer');
-    footer.innerHTML = `<div class="ft-brand">
-        <span class="blurxy-wordmark">blurxy</span>
-        <p class="ft-copy">© 2026 Rafiul Bari · CUNY City Tech</p>
-        <p class="ft-built">Built as a single static HTML file — inline CSS &amp; JS, no build step, hosted on Cloudflare.</p>
-      </div>
-      <nav class="ft-nav" aria-label="Page sections">
-        <span class="ft-label">Sections</span>
-        <div class="ft-links">
-          <button type="button" data-sec="security">Security boundaries</button>
-          <button type="button" data-sec="systems">Tools &amp; research</button>
-          <button type="button" data-sec="builds">Other builds</button>
-          <button type="button" data-open="journal">Investigation notes</button>
-          <button type="button" data-open="resume">Experience</button>
-        </div>
-      </nav>
-      <div class="ft-actions">
-        <div class="ft-links"><a href="https://github.com/blurxy" target="_blank" rel="noopener">GitHub ↗</a><a href="https://linkedin.com/in/rafiul-bari" target="_blank" rel="noopener">LinkedIn ↗</a><a href="/v1/">v1 archive ↗</a></div>
-      </div>`;
-    footer.addEventListener('click', e => {
-      const sec = e.target.closest('[data-sec]');
-      if (sec) {
-        const z = sec.dataset.sec;
-        if (isFiltered() && !$('zone-' + z)) resetFilters({ panBoard: false });
-        $('zone-' + z)?.scrollIntoView({ block: 'start', behavior: motion.reduced() ? 'auto' : 'smooth' });
-        return;
-      }
-      const o = e.target.closest('[data-open]');
-      if (o) { open(o.dataset.open, false, o); return; }
-    });
+    footer.innerHTML = '<span>© 2026 Rafiul Bari</span><a href="/v1/">v1 archive ↗</a>';
     content.appendChild(footer);
-    $('listInner').replaceChildren(content);
+    if ($('listInner').firstElementChild === core) {
+      while (core.nextSibling) core.nextSibling.remove();
+      $('listInner').appendChild(content);
+    } else $('listInner').replaceChildren(core, content);
   }
   function setView(v) {
     const list = v === 'list'; if (list === !$('list').hidden) return;
     if (list && !$('kbdHelp').hidden) setHelp(false);
-    $('list').hidden = !list; $('vList').setAttribute('aria-pressed', String(list)); $('vBoard').setAttribute('aria-pressed', String(!list));
+    stage.hidden = list; $('list').hidden = !list; $('vList').setAttribute('aria-pressed', String(list)); $('vBoard').setAttribute('aria-pressed', String(!list));
     document.body.classList.toggle('listmode', list); motion.sync();
+    core.querySelector('.tag').textContent = list ? 'About & contact' : 'Follow the evidence';
     if (list) buildList();
-    else requestAnimationFrame(() => {
-      if (!$('list').hidden) return;
+    else {
+      world.insertBefore(core, world.querySelector('.zone'));
       const layout = layoutBoard();
-      const active = isFiltered();
       const matched = MODS.filter(matches);
       if (current) focusOn(boardItem(current));
-      else if (active && matched.length > 0) fitNodes(matched.map(m => modEls[m.key]), 0.96);
+      else if (isFiltered() && matched.length) fitNodes(matched.map(m => modEls[m.key]), 0.96);
       else home(layout);
-    });
+    }
     syncAccessibility();
   }
   $('vBoard').onclick = () => setView('board'); $('vList').onclick = () => setView('list');
@@ -2238,7 +2100,7 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
     const depth = $('depth'), grid = $('grid'), scan = $('scanline');
     let bounds, routes = [], boot = [], pulse = null, scanAnimation = null;
     const rect = () => bounds ??= stage.getBoundingClientRect();
-    let booted = false, bootTimer = 0, pulseTimer = 0, clockTimer = 0, pulseIndex = 0;
+    let booted = false, bootTimer = 0, pulseTimer = 0, pulseIndex = 0;
     let raf = 0, x = 0, y = 0, tx = 0, ty = 0, previous = 0, hovering = null;
     // Visitor's Motion toggle (WCAG 2.2.2 pause control). Remembered per browser; storage may be blocked, so default on.
     let enabled = true; try { enabled = localStorage.getItem('blurxy-motion') !== 'off'; } catch (_) {}
@@ -2265,17 +2127,6 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
       grid.style.transform = `perspective(1400px) rotateX(${(-y * .35).toFixed(3)}deg) rotateY(${(x * .35).toFixed(3)}deg) translate(${(-x * 2).toFixed(3)}px,${(-y * 2).toFixed(3)}px) scale(1.015)`;
     }
     function aim(a, b) { tx = a; ty = b; if (!raf && allowed() && fine.matches) raf = requestAnimationFrame(settle); }
-    function timecode() {
-      const time = new Date(); $('hClock').textContent = 'LOCAL ' + [time.getHours(), time.getMinutes(), time.getSeconds()].map(n => String(n).padStart(2, '0')).join(':');
-    }
-    // The clock is independent of the pulses: it ticks while motion is on and the tab is visible, and is hidden
-    // (never left showing a stale time) when motion is paused or reduced.
-    function clockSync() {
-      const on = enabled && !preference.matches && !document.hidden;
-      $('hClock').hidden = !on;
-      if (on && !clockTimer) { timecode(); clockTimer = setInterval(timecode, 1000); }
-      else if (!on && clockTimer) { clearInterval(clockTimer); clockTimer = 0; }
-    }
     function armIdle() {
       clearTimeout(idleTimer);
       idleTimer = setTimeout(() => { idled = true; stopAmbient(); }, IDLE_MS);
@@ -2342,7 +2193,7 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
       bootTimer = setTimeout(() => { finishBoot(); ambient(); }, 1500 + routes.length * 65);
     }
     function sync() {
-      clockSync();
+
       if (!allowed()) { finishBoot(); stopAmbient(); clearDepth(); }
       else ambient();
     }
@@ -2390,7 +2241,7 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
     window.addEventListener('blur', () => { interrupt(); stopAmbient(); clearDepth(); });
     window.addEventListener('focus', sync);
     window.addEventListener('resize', () => { bounds = undefined; clearDepth(); });
-    clockSync();
+
     return {wire, highlight, sync, powerOn, reduced: () => preference.matches, rect, setBounds: value => { bounds = value; }};
   })();
 
@@ -2398,6 +2249,7 @@ body.listmode #vHelp, body.listmode #kbdHelp { display: none !important; }
   const narrow = matchMedia('(max-width: 760px)');
   readFilterFromURL();
   if (narrow.matches) setView('list');
+  else syncAccessibility();
   narrow.addEventListener('change', e => {
     if (e.matches) setView('list');
     else requestAnimationFrame(() => { if ($('list').hidden) layoutBoard(); });

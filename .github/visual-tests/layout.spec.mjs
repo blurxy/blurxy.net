@@ -73,8 +73,8 @@ const filter = async (p) => {
         top >= 0 &&
         right <= innerWidth &&
         bottom <= innerHeight &&
-        width >= 24 &&
-        height >= 24
+        width >= 44 &&
+        height >= 44
       );
     };
     const targets = [...document.querySelectorAll('#fStatuses button')].filter(
@@ -85,8 +85,8 @@ const filter = async (p) => {
         visibleTarget(listButton) &&
         list.right <= innerWidth - 2 &&
         visibleTarget(clearButton) &&
-        clear.width >= 32 &&
-        clear.height >= 32 &&
+        clear.width >= 44 &&
+        clear.height >= 44 &&
         targets === 7,
       listRight: Math.round(list.right),
       clear: [Math.round(clear.width), Math.round(clear.height)],
@@ -94,38 +94,29 @@ const filter = async (p) => {
     };
   });
 };
-const fit = async (p) => {
-  const board = p.locator('#vBoard');
-  if ((await board.getAttribute('aria-pressed')) !== 'true')
-    await board.click();
-  await p.locator('#zFit').click();
+const home = async (p) => {
+  await p.locator('#vBoard').click();
+  await p.locator('#zIn').click();
+  await p.locator('#zHome').click();
   return p.evaluate(() => {
-    const clip = document.querySelector('#stage').getBoundingClientRect();
-    const boundBottom = Math.min(
-      clip.bottom,
-      document.querySelector('.hud').getBoundingClientRect().top,
-      document.querySelector('.zoomer').getBoundingClientRect().top,
-    );
-    const cards = [
-      ...document.querySelectorAll('#world .core,#world .mod,#world .journal'),
-    ];
-    const clipped = cards
-      .filter((el) => {
-        const r = el.getBoundingClientRect();
-        return (
-          r.left < clip.left - 1 ||
-          r.top < clip.top - 1 ||
-          r.right > clip.right + 1 ||
-          r.bottom > boundBottom + 1
-        );
-      })
-      .map((e) => e.dataset.key || 'hero');
+    const stage = document.querySelector('#stage').getBoundingClientRect();
+    const core = document.querySelector('#nameCard').getBoundingClientRect();
+    const zoom = document.querySelector('.zoomer').getBoundingClientRect();
+    const scale = Number(document.querySelector('#world').style.getPropertyValue('--s'));
+    const visible = (r) => r.left >= stage.left && r.right <= stage.right &&
+      r.top >= stage.top && r.bottom <= zoom.top;
+    const inFrame = [...document.querySelectorAll('#world .mod')]
+      .filter(el => visible(el.getBoundingClientRect()))
+      .map(el => el.dataset.key);
+    const phone = innerWidth <= 760;
+    const required = innerWidth < 1060 ? ['ids', 'haunted'] : ['ids', 'aur', 'haunted', 'trading'];
     return {
-      ok: cards.length === 16 && clipped.length === 0,
-      cards: cards.length,
-      clipped,
-      boundBottom: Math.round(boundBottom),
-      zoom: document.querySelector('#hZoom').textContent,
+      ok: visible(core) && core.top - stage.top < 80 &&
+        scale >= (phone ? 0.7 : 0.8) &&
+        (phone || required.every(key => inFrame.includes(key))),
+      spaceAboveCore: Math.round(core.top - stage.top),
+      scale,
+      inFrame,
     };
   });
 };
@@ -208,14 +199,14 @@ for (const [width, height] of [
 }
 for (const [width, height] of [
   [390, 844],
-  [768, 580],
-  [900, 600],
-  [1280, 720],
+  [820, 1180],
+  [1366, 768],
+  [1920, 1080],
 ]) {
   visualCheck(
-    'Board Fit places all 16 cards above the controls',
-    { width, height },
-    fit,
+    'Board Home resets to a legible starting view with the top cards in frame',
+    { width, height, touch: width <= 820 },
+    home,
   );
 }
 for (const [width, height] of [
@@ -234,3 +225,15 @@ for (const [width, height] of [
     resume,
   );
 }
+
+visualCheck(
+  'Toolkit diagram leaves space between the directory and notebook labels',
+  { width: 1366, height: 768, path: '/#toolkit' },
+  (page) => page.evaluate(() => {
+    const labels = [...document.querySelectorAll('.sh-vis svg text')];
+    const directory = labels.find(el => el.textContent.includes('1,103')).getBoundingClientRect();
+    const notebook = labels.find(el => el.textContent === 'CASE NOTEBOOK').getBoundingClientRect();
+    const gap = notebook.left - directory.right;
+    return { ok: gap >= 8, gap };
+  }),
+);

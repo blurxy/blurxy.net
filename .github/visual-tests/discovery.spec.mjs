@@ -1,20 +1,9 @@
 import { expect, test } from '@playwright/test';
 
-const featuredUrls = ['/toolkit/', '/worldcup26/']
-  .map(path => 'https://blurxy.net' + path);
 const portfolioTitle = 'Rafiul Bari | Cybersecurity Portfolio · blurxy';
-const portfolioHeading = 'Rafiul Bari — Cybersecurity Portfolio';
-
-async function checkLinks(nav) {
-  await expect(nav).toBeVisible();
-  const links = nav.getByRole('link');
-  await expect(links).toHaveCount(featuredUrls.length);
-  expect(await links.evaluateAll(items => items.map(link => link.getAttribute('href'))))
-    .toEqual(featuredUrls);
-}
 
 async function checkResumeAction(page) {
-  const link = page.getByRole('link', { name: 'Résumé', exact: true });
+  const link = page.locator('.bar').getByRole('link', { name: 'Résumé', exact: true });
   await expect(link).toHaveCount(1);
   await expect(link).toBeInViewport({ ratio: 1 });
   await expect(link).toHaveAttribute('href', 'https://blurxy.net/resume');
@@ -28,57 +17,57 @@ test.describe('featured links without JavaScript', () => {
   test('public pages are reachable from the initial HTML', async ({ page }) => {
     await page.goto('/');
     await expect(page).toHaveTitle(portfolioTitle);
-    await expect(page.getByRole('heading', { level: 1, name: portfolioHeading })).toBeInViewport();
-    await expect(page.getByText(/building tools for open-source investigations/)).toBeInViewport();
-    await checkLinks(page.getByRole('navigation', { name: 'Featured pages' }));
+    await expect(page.getByRole('heading', { level: 1, name: 'rafiul bari' })).toBeInViewport();
+    await expect(page.getByText('Cybersecurity student at CUNY City Tech', { exact: true })).toBeInViewport();
+    const nav = page.getByRole('navigation', { name: 'Featured projects' });
+    await expect(nav).toBeVisible();
+    const links = nav.getByRole('link');
+    await expect(links).toHaveCount(2);
+    expect(await links.evaluateAll(items => items.map(link => new URL(link.href).pathname)))
+      .toEqual(['/toolkit/', '/worldcup26/']);
+    for (const link of await links.all()) await link.click({ trial: true });
     await checkResumeAction(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   });
 });
 
-test('the static introduction fits above both project views', async ({ page }) => {
+test('the home camera and list sit directly under the compact top bar', async ({ page }) => {
   for (const viewport of [{ width: 1280, height: 800 }, { width: 320, height: 568 }]) {
     await page.setViewportSize(viewport);
     await page.goto('/');
     await expect(page).toHaveTitle(portfolioTitle);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(portfolioHeading);
-    await expect(page.locator('.portfolio-intro')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#stage')).not.toHaveClass(/pending/);
     for (const [button, section] of [['Board', '#stage'], ['List', '#list']]) {
       await page.getByRole('button', { name: button, exact: true }).click();
-      const intro = await page.locator('.portfolio-intro').boundingBox();
+      const bar = await page.locator('.bar').boundingBox();
       const view = await page.locator(section).boundingBox();
-      expect(view.y).toBeGreaterThanOrEqual(intro.y + intro.height - 1);
-      expect(view.height).toBeGreaterThan(0);
-      await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+      expect(view.y).toBeCloseTo(bar.y + bar.height, 0);
+      expect(view.height).toBeGreaterThan(viewport.height - 60);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('rafiul bari');
+      await expect(page.locator('h1')).toHaveCount(1);
+      await expect(page.locator('#portfolioIntro, .hud, .ruler, .crumb')).toHaveCount(0);
       await checkResumeAction(page);
     }
   }
 });
 
-test('featured links fit on the small board and are available in List', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto('/');
-  const listNav = page.locator('#list .featured-links');
-  await checkLinks(listNav);
-  await expect(page.locator('#stage')).toBeHidden();
-  await expect(page.locator('#traces .trace-base')).toHaveCount(0);
-  await expect(listNav).toBeInViewport({ ratio: 1 });
-  await page.getByRole('button', { name: 'Board', exact: true }).click();
-  await expect(page.locator('#traces .trace-base')).toHaveCount(13);
-  const boardNav = page.locator('.hud .featured-links');
-  await checkLinks(boardNav);
-  const links = await boardNav.getByRole('link').all();
-  for (const link of links) {
-    const box = await link.boundingBox();
-    expect(box).not.toBeNull();
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(320);
-    expect(box.height).toBeGreaterThanOrEqual(24);
-    await link.click({ trial: true });
+test('only the top bar and camera controls are pinned in the resting board', async ({ page }) => {
+  for (const width of [320, 820, 1366, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await expect(page.locator('#stage')).not.toHaveClass(/pending/);
+    await page.getByRole('button', { name: 'Board', exact: true }).click();
+    await expect(page.locator('#traces .trace-base')).toHaveCount(13);
+    await expect(page.getByRole('group', { name: 'Board camera' })).toBeVisible();
+    const pinned = await page.evaluate(() => [...document.body.querySelectorAll('*')]
+      .filter(el => !el.closest('.bar, #cameraControls') && el.getClientRects().length)
+      .filter(el => ['fixed', 'sticky'].includes(getComputedStyle(el).position))
+      .map(el => el.id || el.className || el.tagName));
+    expect(pinned).toEqual([]);
+    await expect(page.locator('#filterBar')).toBeHidden();
+    await expect(page.locator('#fallbackProjects')).toHaveCount(0);
   }
-
-  await page.getByRole('button', { name: 'List', exact: true }).click();
-  await checkLinks(page.locator('#list .featured-links'));
-  await expect(boardNav).toBeHidden();
 });
 
 test('the primary résumé action opens HTML with PDF and Print actions', async ({ page }) => {
@@ -132,25 +121,62 @@ test('portfolio project pages open in the same tab as their notes', async ({ pag
   }
 });
 
-for (const [width, height] of [[1280, 720], [1366, 768], [390, 844]]) {
-  test(`contact actions stay readable at ${width}×${height}`, async ({ page }) => {
+for (const [width, height] of [[1280, 720], [1366, 768], [820, 1180], [390, 844]]) {
+  test('each view has one name card with readable contact actions at ' + width + '×' + height, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/');
-    const contact = page.getByRole('group', { name: 'Contact', exact: true });
+    await expect(page.locator('#stage')).not.toHaveClass(/pending/);
+    const nameCard = page.locator('#nameCard');
+    const contact = nameCard.getByRole('group', { name: 'Contact', exact: true });
     const links = contact.getByRole('link');
-    await expect(links).toHaveCount(3);
-    for (const action of [...await links.all(), contact.getByRole('button')]) {
-      await expect(action).toBeInViewport({ ratio: 1 });
-      const renderedFontSize = await action.evaluate(el => {
-        const box = el.getBoundingClientRect();
-        return parseFloat(getComputedStyle(el).fontSize) * box.width / el.offsetWidth;
-      });
-      expect(renderedFontSize).toBeGreaterThanOrEqual(13);
+    const views = width > 760 ? ['Board', 'List'] : ['List', 'Board'];
+    for (const view of views) {
+      await page.getByRole('button', { name: view, exact: true }).click();
+      await expect(page.locator('#nameCard')).toHaveCount(1);
+      await expect(page.locator('#' + (view === 'Board' ? 'world' : 'list') + ' #nameCard')).toBeVisible();
+      await expect(links).toHaveCount(4);
+      for (const [name, href] of [
+        [/rafiulbari70@gmail.com/, 'mailto:rafiulbari70@gmail.com'],
+        [/LinkedIn/, 'https://linkedin.com/in/rafiul-bari'],
+        [/GitHub/, 'https://github.com/blurxy'],
+        [/Résumé/, '/resume'],
+      ]) {
+        await expect(contact.getByRole('link', { name })).toHaveAttribute('href', href);
+        await expect(nameCard.locator('[href="' + href + '"]')).toHaveCount(1);
+      }
+      await expect(contact.getByRole('button', { name: /Copy email/ })).toHaveCount(1);
+      const smallPhoneBoard = view === 'Board' && width <= 760;
+      for (const action of [...await links.all(), contact.getByRole('button')]) {
+        const size = await action.evaluate(el => {
+          const box = el.getBoundingClientRect();
+          const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+          return {
+            font: parseFloat(getComputedStyle(el).fontSize) * box.height / el.offsetHeight,
+            fits: box.left >= 0 && box.right <= innerWidth && box.top >= document.querySelector('.bar').getBoundingClientRect().bottom && box.bottom <= innerHeight,
+            unobstructed: el === hit || el.contains(hit),
+          };
+        });
+        expect(size.fits && size.unobstructed).toBe(true);
+        expect(size.font).toBeGreaterThanOrEqual(smallPhoneBoard ? 12 : 13);
+      }
     }
   });
 }
 
-test('status filters use one tab stop and contact follows the filter controls', async ({ page }) => {
+test('copy email works from the single name card in both views', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+  await expect(page.locator('#stage')).not.toHaveClass(/pending/);
+  for (const view of ['Board', 'List']) {
+    await page.getByRole('button', { name: view, exact: true }).click();
+    const copy = page.locator('#nameCard .copy-email');
+    await copy.click();
+    await expect(copy).toHaveText('Copied ✓');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('rafiulbari70@gmail.com');
+  }
+});
+
+test('the filter disclosure keeps one status tab stop and restores focus when closed', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/');
   const statuses = page.getByRole('toolbar', { name: 'Filter by status' });
@@ -159,6 +185,8 @@ test('status filters use one tab stop and contact follows the filter controls', 
   const archived = statuses.getByRole('button', { name: 'ARCHIVED' });
   const email = page.getByRole('link', { name: 'rafiulbari70@gmail.com' });
 
+  await expect(page.locator('#filterBar')).toBeHidden();
+  await expect(page.locator('#fCount')).toBeHidden();
   await page.keyboard.press('/');
   await expect(page.locator('#fQuery')).toBeFocused();
   await page.keyboard.press('Tab');
@@ -175,6 +203,9 @@ test('status filters use one tab stop and contact follows the filter controls', 
   await expect(all).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Enter');
   await expect(lab).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#fCount')).toHaveText(/^\d+ \/ 13$/);
+  await expect(page.locator('#fCount')).toBeVisible();
+  await expect(page.locator('#vFilter')).toHaveAccessibleName(/^Filter active/);
   await page.keyboard.press('End');
   await expect(archived).toBeFocused();
   await page.keyboard.press('Home');
@@ -183,4 +214,58 @@ test('status filters use one tab stop and contact follows the filter controls', 
   await expect(all).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Tab');
   await expect(email).toBeFocused();
+
+  await page.keyboard.press('/');
+  await page.locator('#fQuery').fill('suricata');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#vFilter')).toBeFocused();
+  await expect(page.locator('#vFilter')).toHaveAccessibleName('Filter active, 2 of 13 projects');
+  await expect(page.locator('#fCount')).toBeHidden();
+  await page.locator('#vFilter').click();
+  await expect(page.locator('#fCount')).toHaveText('2 / 13');
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await expect(page.locator('#fMeta')).toBeHidden();
+  await expect(page.locator('#vFilter')).toHaveAccessibleName('Filter');
+});
+
+test('Experience and the full résumé present the approved employer and claims', async ({ page }) => {
+  await page.goto('/#resume');
+  const sheet = page.getByRole('dialog', { name: 'Experience' });
+  await expect(sheet).toContainText('Share the Health');
+  await expect(sheet).not.toContainText(/Plant Powered|Rollout paused|53 links remain unsent/i);
+  expect(await page.locator('script[type="application/ld+json"]').textContent().then(JSON.parse))
+    .toHaveProperty('author.worksFor.name', 'Share the Health');
+  await expect(sheet.getByRole('link', { name: /résumé/i })).toHaveAttribute('href', '/resume');
+  await page.goto('/resume');
+  await expect(page.getByRole('heading', { name: 'Share the Health' })).toBeVisible();
+  await expect(page.locator('main')).not.toContainText(/Plant Powered|Rollout paused|53 links remain unsent/i);
+  await expect(page.locator('.identity .handle, .identity .blurxy-wordmark')).toHaveCount(0);
+});
+
+for (const [width, height, view] of [[1366, 768, 'Board'], [390, 844, 'List']]) {
+  test('closing a project sheet returns focus to its ' + view + ' card', async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await expect(page.locator('#stage')).not.toHaveClass(/pending/);
+    const card = page.locator((view === 'Board' ? '#world' : '#list') + ' [data-key="ids"].mod');
+    await card.click();
+    await expect(page.locator('#shTitle')).toBeFocused();
+    await expect(page).toHaveURL(/#ids$/);
+    await page.keyboard.press('Escape');
+    await expect(card).toBeFocused();
+    await expect(page).not.toHaveURL(/#ids$/);
+  });
+}
+
+test('the quiet motion control persists and leaves no running animations while paused', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const motion = page.getByRole('button', { name: 'Board motion' });
+  await expect(motion).toHaveAttribute('aria-pressed', 'true');
+  await motion.click();
+  await expect(motion).toHaveAttribute('aria-pressed', 'false');
+  await page.reload();
+  await expect(page.locator('#stage')).not.toHaveClass(/pending/);
+  await expect(motion).toHaveAttribute('aria-pressed', 'false');
+  expect(await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length)).toBe(0);
 });
