@@ -214,6 +214,8 @@ button { font: inherit; color: inherit; }
 .core-contact { display: grid; gap: 3px; align-content: center; margin-top: 15px; padding-top: 9px; border-top: 1px solid var(--line); }
 .core-contact > div { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 14px; }
 .core-contact a, .core-contact button { display: inline-flex; align-items: center; min-height: 34px; font: 500 15px/1.35 var(--mono); }
+/* The board zooms out on small laptops: these sizes keep the text at 13px or more at 1280x720. */
+#world .core :is(.role, .seeking) { font-size: 17px; }
 #world .core-contact :is(a, button) { font-size: 17px; }
 .core-contact a { text-decoration: underline; text-decoration-color: var(--trace); text-underline-offset: 3px; overflow-wrap: anywhere; }
 .core-contact button { background: var(--raised); border: 1px solid var(--line); border-radius: 3px; padding: 0 8px; cursor: pointer; }
